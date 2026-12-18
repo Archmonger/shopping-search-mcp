@@ -33,6 +33,32 @@ from .shopping import search as _search
 
 MAX_RESULTS = 40  # the results page carries ~40 product cards
 
+# Environment variable configuring the default engine for `search`.
+# Valid values: auto (Google, falling back to Bing), google, bing.
+DEFAULT_SEARCH_ENV = "DEFAULT_SEARCH"
+_VALID_SEARCH_SOURCES = ("auto", "google", "bing")
+
+
+def _default_search_source() -> Literal["auto", "google", "bing"]:
+    """Resolve the default ``source`` for the search tool from the env.
+
+    Returns ``"auto"`` when DEFAULT_SEARCH is unset or empty. An invalid
+    value fails fast at startup so a misconfiguration surfaces as a clear
+    error instead of silently searching the wrong engine.
+    """
+    raw = os.environ.get(DEFAULT_SEARCH_ENV, "").strip().lower()
+    if not raw:
+        return "auto"
+    if raw in _VALID_SEARCH_SOURCES:
+        return raw  # type: ignore[return-value]
+    raise ValueError(
+        f"{DEFAULT_SEARCH_ENV} must be one of "
+        f"{', '.join(_VALID_SEARCH_SOURCES)} (got {raw!r})"
+    )
+
+
+_DEFAULT_SEARCH_SOURCE = _default_search_source()
+
 server = MCPServer(
     name="shopping-search",
     version=__version__,
@@ -43,8 +69,11 @@ server = MCPServer(
         "there is no official free API for it. Depending on the IP the "
         "server runs from, Google cookies may be required — see the "
         "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies). "
-        "If Google is unavailable it automatically falls back to Bing "
-        "Shopping (set source='google' to disable the fallback)."
+        "The default engine is configurable with the DEFAULT_SEARCH "
+        "environment variable (auto, google, or bing); by default Google "
+        "is tried first with an automatic fallback to Bing Shopping when "
+        "it is unavailable (set source='google' per call to disable the "
+        "fallback)."
         " search_ninja is also available when OPENWEB_NINJA_API_KEY is "
         "set, querying individual e-commerce sites (amazon, walmart, "
         "ebay, ...) via a metered third-party API. search_serp is also "
@@ -60,7 +89,7 @@ async def search(
     hl: str = "en",
     gl: str = "us",
     max_results: int = MAX_RESULTS,
-    source: Literal["auto", "google", "bing"] = "auto",
+    source: Literal["auto", "google", "bing"] = _DEFAULT_SEARCH_SOURCE,
 ) -> ShoppingSearchResult:
     """Search Google Shopping for a product query and return structured results.
 
@@ -70,7 +99,8 @@ async def search(
         gl: Country code controlling prices/availability (default "us").
         max_results: Maximum number of products to return (1-40; the
             results page contains up to ~40 products).
-        source: Engine strategy. "auto" (default) tries Google first and
+        source: Engine strategy; defaults to the DEFAULT_SEARCH environment
+            variable ("auto" when unset). "auto" tries Google first and
             falls back to Bing Shopping if Google is bot-checking the
             client; "google" queries Google only (raises on block); "bing"
             queries Bing Shopping only.

@@ -13,6 +13,9 @@ back to [Bing Shopping](https://www.bing.com/shop)**, which serves the full
 results page to cookieless HTTP clients. The `source` field on every result
 tells you which engine answered.
 
+The default engine is configurable with the `DEFAULT_SEARCH` environment
+variable (`auto`, `google`, or `bing`); see [`search`](#search).
+
 Additionally, when `OPENWEB_NINJA_API_KEY` is configured, a `search_ninja`
 tool queries individual e-commerce sites (Amazon, Walmart, eBay, …) through
 the metered [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt)
@@ -69,6 +72,7 @@ The server speaks MCP over **stdio** (the default and only transport for now).
       "args": ["shopping-search-mcp"],
       "env": {
         "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=...",
+        "DEFAULT_SEARCH": "auto",
         "OPENWEB_NINJA_API_KEY": "ak_...",
         "SERP_API_KEY": "..."
       }
@@ -77,6 +81,8 @@ The server speaks MCP over **stdio** (the default and only transport for now).
 }
 ```
 
+(The `DEFAULT_SEARCH` variable is optional — see
+[`search`](#search); it only changes the default engine.)
 (The `OPENWEB_NINJA_API_KEY` and `SERP_API_KEY` are optional — see
 [search_ninja](#search_ninja) and [search_serp](#search_serp); those tools
 only appear when the respective variables are set.)
@@ -96,7 +102,13 @@ Search Google Shopping and return structured product results.
 | `hl`            | string | `"en"`  | Google interface language code                     |
 | `gl`            | string | `"us"`  | Country code controlling prices/availability       |
 | `max_results`   | int    | `40`    | Cap on returned products (page carries ~40)        |
-| `source`        | string | `"auto"`| Engine strategy: `auto` (Google, Bing fallback), `google` (no fallback), `bing` (Bing only) |
+| `source`        | string | `DEFAULT_SEARCH` or `"auto"` | Engine strategy: `auto` (Google, Bing fallback), `google` (no fallback), `bing` (Bing only) |
+
+The default engine can be changed globally with the **`DEFAULT_SEARCH`**
+environment variable (`auto`, `google`, or `bing`, case-insensitive; unset
+means `auto`). An invalid value fails fast at server startup with a clear
+error. A per-call `source` argument always overrides the configured
+default.
 
 Returns a `ShoppingSearchResult`: `query`, `resolved_url`, `source`
 (`"google"`, `"bing"`, `"ninja"`, or `"serp"`), `product_count`, `estimated_total`
