@@ -413,28 +413,43 @@ def _extract_merchant_from_combined(combined: str) -> tuple[str | None, bool]:
     return (merchant or None), more_offers
 
 
-def _extract_merchant_from_card_text(card: lxml_html.HtmlElement) -> str | None:
+def _extract_merchant_from_card_text(
+    card: lxml_html.HtmlElement,
+) -> tuple[str | None, bool]:
     """Fallback: merchant sits in the card's hidden text summary between
-    the price segment and the trailing ``RATING(REVIEWS)`` pair."""
+    the price segment and the trailing ``RATING(REVIEWS)`` pair, e.g.
+    ``Asus ... RTX 3060 V2 12GB$462.99Walmart4.8(85)``.
+
+    The price in this summary always carries a currency symbol, so the
+    fallback requires one — titles contain bare numbers ("RTX 3060",
+    "12GB") that must not be mistaken for the price.
+    """
     text = _clean(card.text_content())
     if not text:
-        return None
-    # Trailing rating/review pair, e.g. "...Serversimply.com & more5.0(28)"
-    match = re.search(r"([\d.]+)\(([\d,.]+[KkMm]?)\)\s*$", text)
+        return None, False
+    # Trailing rating/review pair, e.g. "...Serversimply.com & more5.0(28)".
+    # The rating must start with a digit: a looser [\d.]+ class would eat a
+    # trailing period of a merchant name like "Walmart - Newegg Inc.".
+    match = re.search(r"(\d[\d.]*)\(([\d,.]+[KkMm]?)\)\s*$", text)
     if not match:
-        return None
+        return None, False
     body = text[: match.start()].strip()
+    symbolic_money = r"((?:US\$|CA\$|A\$|\$|€|£|¥)\s*\d[\d.,]*)"
     # Strip the title prefix and the price/foreign-price segments.
-    price_match = re.search(rf"{_MONEY}", body)
+    price_match = re.search(symbolic_money, body)
     if not price_match:
-        return None
+        return None, False
     tail = body[price_match.end() :]
-    foreign_match = re.match(rf"\(?\s*{_MONEY}\)?", tail)
+    foreign_match = re.match(rf"\(?\s*{symbolic_money}\)?", tail)
     if foreign_match:
         tail = tail[foreign_match.end() :]
-    merchant = _clean(tail).rstrip(".").strip()
-    merchant = re.sub(r"\s*&\s*more\s*$", "", merchant, flags=re.IGNORECASE).strip()
-    return merchant or None
+    merchant = _clean(tail)
+    more_offers = False
+    more_match = re.search(r"\s*&\s*more\s*$", merchant, re.IGNORECASE)
+    if more_match:
+        more_offers = True
+        merchant = merchant[: more_match.start()].strip()
+    return (merchant or None), more_offers
 
 
 def parse_search_page(
@@ -484,7 +499,8 @@ def parse_search_page(
         if combined:
             merchant, more_offers = _extract_merchant_from_combined(combined)
         if not merchant:
-            merchant = _extract_merchant_from_card_text(card)
+            merchant, fallback_more = _extract_merchant_from_card_text(card)
+            more_offers = more_offers or fallback_more
 
         rating, review_count = _extract_rating(card)
 

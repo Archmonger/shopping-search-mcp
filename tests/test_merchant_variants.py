@@ -148,3 +148,33 @@ def test_more_offers_flag():
     p = parse_search_page(page, query="x").products[0]
     assert p.merchant == "Walmart"
     assert p.more_offers is True
+
+
+def test_card_text_fallback_ignores_title_numbers():
+    """No jsname combined label: merchant comes from the hidden text summary.
+    Title numbers ("RTX 3060", "12GB") must not be mistaken for the price —
+    only currency-symbolled money counts (regression test)."""
+    card = (
+        '<div data-cid="1">'
+        '<div role="img" title="Asus Dual GeForce RTX 3060 V2 12GB GDDR6"></div>'
+        '<div aria-label="Current Price: $462.99. "></div>'
+        "<div>Asus Dual GeForce RTX 3060 V2 12GB GDDR6$462.99"
+        "Walmart - Newegg Inc.4.8(85)</div>"
+        "</div>"
+    )
+    p = parse_search_page(f"<html><body>{card}</body></html>", query="x").products[0]
+    assert p.price == "$462.99"
+    assert p.merchant == "Walmart - Newegg Inc."
+
+
+def test_card_text_fallback_with_foreign_price():
+    card = (
+        '<div data-cid="1">'
+        '<div role="img" title="NVIDIA DGX Spark"></div>'
+        '<div aria-label="Current Price: $8,910.69. Foreign Price: €8,304. "></div>'
+        "<div>NVIDIA DGX Spark$8,910.69(€8,304)Serversimply.com & more5.0(28)</div>"
+        "</div>"
+    )
+    p = parse_search_page(f"<html><body>{card}</body></html>", query="x").products[0]
+    assert p.merchant == "Serversimply.com"
+    assert p.more_offers is True
