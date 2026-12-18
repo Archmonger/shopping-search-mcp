@@ -72,7 +72,7 @@ The server speaks MCP over **stdio** (the default and only transport for now).
 ```json
 {
   "mcpServers": {
-    "shopping-search": {
+    "shopping_search": {
       "command": "uvx",
       "args": ["shopping-search-mcp"],
       "env": {
