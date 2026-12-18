@@ -59,7 +59,14 @@ USER_AGENT = (
 # cards for "dgx spark") to minimal HTTP clients, and the query-matched page
 # to browser-like ones. Measured: with these headers ~4/6 requests return
 # matched results; the rest are retried by ``search_shopping``.
-_CHROME_SEC_UA = '"Google Chrome";v="159", "Chromium";v="159", "Not)A;Brand";v=24'
+#
+# The sec-ch-ua (client hints) brand list must be syntactically valid —
+# malformed brands (wrong escaping, unquoted versions) are a bot signal.
+# "Not/A)Brand" v8 is the current Chrome GREASE brand (verified 2026-12
+# against a live Chrome-159-era browser's navigator.userAgentData.brands).
+_CHROME_SEC_UA = (
+    '"Chromium";v="159", "Google Chrome";v="159", "Not/A)Brand";v="8"'
+)
 
 DEFAULT_HEADERS = {
     "User-Agent": USER_AGENT,
@@ -68,9 +75,11 @@ DEFAULT_HEADERS = {
         "image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
     ),
     "Accept-Language": "en-US,en;q=0.9",
+    "Upgrade-Insecure-Requests": "1",
     "Referer": "https://www.google.com/",
     "Sec-Fetch-Dest": "document",
     "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-User": "?1",
     "Sec-Fetch-Site": "same-origin",
     "sec-ch-ua": _CHROME_SEC_UA,
     "sec-ch-ua-mobile": "?0",
