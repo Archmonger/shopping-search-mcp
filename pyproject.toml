@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "shopping-search-mcp"
 version = "0.4.0"
-description = "MCP server exposing a Google Shopping search tool by scraping the public google.com/search (udm=28) results page"
+description = "MCP server exposing shopping search tools: Google Shopping scraping with Bing/DuckDuckGo fallbacks, plus optional OpenWebNinja and SerpApi engines"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -40,5 +40,5 @@ packages = ["src/shopping_search_mcp"]
 testpaths = ["tests"]
 addopts = "-m 'not live'"
 markers = [
-    "live: hits the real Google endpoint (skipped unless GOOGLE_SHOPPING_LIVE=1)",
+    "live: hits the real shopping endpoints (skipped unless GOOGLE_SHOPPING_LIVE=1)",
 ]
