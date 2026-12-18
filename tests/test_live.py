@@ -42,3 +42,36 @@ def test_live_search_second_query(cookie_header):
     result = asyncio.run(search_shopping("dyson airwrap", cookie_header=cookie_header))
     assert result.product_count >= 10
     assert any("dyson" in p.title.lower() or "airwrap" in p.title.lower() for p in result.products)
+
+
+# --- Bing Shopping fallback (no cookies required) -------------------------
+
+
+def test_live_bing_search_returns_products():
+    """Bing serves the full page to cookieless clients; verify the fallback
+    path end to end (fetch + aclick decode + parse)."""
+    from shopping_search_mcp.bing import search_bing
+
+    result = asyncio.run(search_bing("dgx spark"))
+    assert result.source == "bing"
+    assert result.product_count >= 10, (
+        f"expected >=10 products, got {result.product_count}"
+    )
+    assert sum(1 for p in result.products if p.price_value is not None) >= 5
+    assert sum(1 for p in result.products if p.merchant) >= 5
+    # aclick redirects must decode to merchant URLs (or fall back to a
+    # bing.com/shop deep link — but never stay an aclick redirect).
+    assert not any("bing.com/aclick" in p.link for p in result.products)
+    assert any(
+        p.link.startswith("https://") and "bing.com/shop" not in p.link
+        for p in result.products
+    ), "expected at least one decoded merchant URL"
+
+
+def test_live_fallback_skips_google_when_source_bing():
+    """source='bing' must not touch Google at all."""
+    from shopping_search_mcp.shopping import search_with_fallback
+
+    result = asyncio.run(search_with_fallback("dgx spark", source="bing"))
+    assert result.source == "bing"
+    assert result.product_count >= 1

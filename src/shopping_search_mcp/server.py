@@ -1,15 +1,21 @@
-"""MCP server exposing a Google Shopping search tool over stdio."""
+"""MCP server exposing a shopping search tool over stdio.
+
+Primary engine is Google Shopping; when Google bot-checks the client the
+search transparently falls back to Bing Shopping (see ``shopping.py`` and
+``bing.py``).
+"""
 
 from __future__ import annotations
 
 import argparse
+from typing import Literal
 
 from mcp.server.mcpserver import MCPServer
 
 from . import __version__
 from .cookies import configure as configure_cookies
 from .cookies import current_header
-from .shopping import ShoppingSearchResult, search_shopping
+from .shopping import ShoppingSearchResult, search_with_fallback
 
 MAX_RESULTS = 40  # the results page carries ~40 product cards
 
@@ -22,7 +28,9 @@ server = MCPServer(
         "public Google Shopping results page (google.com/search udm=28); "
         "there is no official free API for it. Depending on the IP the "
         "server runs from, Google cookies may be required — see the "
-        "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies)."
+        "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies). "
+        "If Google is unavailable it automatically falls back to Bing "
+        "Shopping (set source='google' to disable the fallback)."
     ),
 )
 
@@ -33,30 +41,38 @@ async def google_shopping_search(
     hl: str = "en",
     gl: str = "us",
     max_results: int = MAX_RESULTS,
+    source: Literal["auto", "google", "bing"] = "auto",
 ) -> ShoppingSearchResult:
     """Search Google Shopping for a product query and return structured results.
 
     Args:
         query: Product search terms, e.g. "dgx spark" or "dyson airwrap".
-        hl: Google interface language code (default "en").
+        hl: Interface language code (default "en").
         gl: Country code controlling prices/availability (default "us").
         max_results: Maximum number of products to return (1-40; the
             results page contains up to ~40 products).
+        source: Engine strategy. "auto" (default) tries Google first and
+            falls back to Bing Shopping if Google is bot-checking the
+            client; "google" queries Google only (raises on block); "bing"
+            queries Bing Shopping only.
 
     Returns:
         ShoppingSearchResult with products in page order, including title,
         price (+numeric value and currency), foreign price when shown,
-        discount, rating, review count, merchant, and a Google Shopping
-        deep link per product.
+        discount, rating, review count, merchant, and a per-product link
+        (Google Shopping deep link, or the decoded merchant URL for Bing
+        results). The ``source`` field records which engine answered.
     """
     query = (query or "").strip()
     if not query:
         raise ValueError("query must not be empty")
     max_results = max(1, min(int(max_results), MAX_RESULTS))
 
-    # search_shopping retries Google's probabilistic junk-grid / bot-check
-    # responses and returns the first query-relevant page it gets.
-    result = await search_shopping(query, hl=hl, gl=gl, cookie_header=current_header())
+    # search_with_fallback retries Google's probabilistic junk-grid /
+    # bot-check responses, then falls back to Bing Shopping when needed.
+    result = await search_with_fallback(
+        query, hl=hl, gl=gl, cookie_header=current_header(), source=source
+    )
     if max_results < len(result.products):
         result.products = result.products[:max_results]
         result.product_count = len(result.products)

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from typing import Literal
 from urllib.parse import quote_plus
 
 import httpx
@@ -44,6 +45,7 @@ __all__ = [
     "fetch_search_html",
     "parse_search_page",
     "search_shopping",
+    "search_with_fallback",
 ]
 
 SEARCH_URL = "https://www.google.com/search"
@@ -176,9 +178,11 @@ class Product(BaseModel):
     )
     link: str = Field(
         description=(
-            "Google Shopping deep link for this product. Note: Google does not "
-            "expose merchant product URLs in the server-rendered page; they are "
-            "generated client-side by the product viewer."
+            "Product link. Google results: a Google Shopping deep link — Google "
+            "does not expose merchant product URLs server-side; they are "
+            "generated client-side by the product viewer. Bing results: the "
+            "decoded merchant product URL (direct), or a Bing Shopping deep "
+            "link when the redirect could not be decoded."
         )
     )
     product_id: str | None = Field(default=None, description="Google product id (data-pid).")
@@ -188,11 +192,18 @@ class Product(BaseModel):
 
 
 class ShoppingSearchResult(BaseModel):
-    """Structured result of a Google Shopping search."""
+    """Structured result of a shopping search."""
 
     query: str
     resolved_url: str | None = Field(
         default=None, description="Final URL of the page that was fetched."
+    )
+    source: Literal["google", "bing"] = Field(
+        default="google",
+        description=(
+            "Which shopping engine produced these results. Falls back to "
+            "'bing' when Google is bot-checking the client."
+        ),
     )
     product_count: int
     estimated_total: str | None = Field(
@@ -202,7 +213,10 @@ class ShoppingSearchResult(BaseModel):
     products: list[Product]
     note: str | None = Field(
         default=None,
-        description="Diagnostics, e.g. when Google returned no product cards.",
+        description=(
+            "Diagnostics, e.g. when Google returned no product cards, or when "
+            "the search fell back to Bing Shopping."
+        ),
     )
 
 
@@ -653,4 +667,46 @@ async def search_shopping(
     score, result = best
     if score == 0:
         result.note = f"{result.note} {_RELAXED_NOTE}".strip() if result.note else _RELAXED_NOTE
+    return result
+
+
+async def search_with_fallback(
+    query: str,
+    *,
+    hl: str = "en",
+    gl: str = "us",
+    cookie_header: str | None = None,
+    source: Literal["auto", "google", "bing"] = "auto",
+    timeout: float = DEFAULT_TIMEOUT,
+) -> ShoppingSearchResult:
+    """Search Google Shopping, falling back to Bing Shopping when blocked.
+
+    ``source`` selects the engine strategy:
+
+    * ``"auto"`` (default): try Google first; if every Google attempt is
+      bot-checked, fall back to Bing Shopping and note it in ``result.note``.
+    * ``"google"``: Google only — re-raises on block, never falls back.
+    * ``"bing"``: Bing Shopping only.
+
+    The Bing import is lazy to avoid a circular import (``bing`` reuses the
+    models and helpers defined here).
+    """
+    from . import bing  # lazy: avoids circular import (bing imports this module)
+
+    google_error: GoogleShoppingError | None = None
+    if source in ("auto", "google"):
+        try:
+            return await search_shopping(
+                query, hl=hl, gl=gl, cookie_header=cookie_header, timeout=timeout
+            )
+        except GoogleShoppingError as exc:
+            google_error = exc
+            if source == "google":
+                raise
+    result = await bing.search_bing(query, hl=hl, gl=gl, timeout=timeout)
+    if google_error is not None:
+        result.note = (
+            "Fell back to Bing Shopping: the Google Shopping request failed "
+            f"({type(google_error).__name__})."
+        )
     return result
