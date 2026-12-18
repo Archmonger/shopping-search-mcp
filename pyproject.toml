@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "shopping-search-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "MCP server exposing a Google Shopping search tool by scraping the public google.com/search (udm=28) results page"
 readme = "README.md"
 requires-python = ">=3.10"

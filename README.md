@@ -10,11 +10,14 @@ server-rendered product cards into structured data.
 When Google bot-checks the client (common from datacenter IPs, see
 [Google cookies](#google-cookies-important)), the search **automatically falls
 back to [Bing Shopping](https://www.bing.com/shop)**, which serves the full
-results page to cookieless HTTP clients. The `source` field on every result
-tells you which engine answered.
+results page to cookieless HTTP clients, and then to **DuckDuckGo Shopping**,
+whose JSON data endpoint also serves cookieless clients (see
+[DuckDuckGo Shopping provider](#duckduckgo-shopping-provider)). The `source`
+field on every result tells you which engine answered.
 
 The default engine is configurable with the `DEFAULT_SEARCH` environment
-variable (`auto`, `google`, or `bing`); see [`search`](#search).
+variable (`auto`, `google`, `bing`, or `duckduckgo`); see
+[`search`](#search).
 
 Additionally, when `OPENWEB_NINJA_API_KEY` is configured, a `search_ninja`
 tool queries individual e-commerce sites (Amazon, Walmart, eBay, …) through
@@ -33,6 +36,8 @@ flagged), delivery notes, stable Google product/offer IDs, and a deep link
 back to the product on Google Shopping. Bing results additionally carry the
 **decoded merchant product URL** (Google's page hides merchant URLs
 server-side).
+DuckDuckGo results carry a DDG redirect URL (DDG's data API does not expose
+merchant product URLs).
 
 ## Install / run with uvx
 
@@ -102,18 +107,19 @@ Search Google Shopping and return structured product results.
 | `hl`            | string | `"en"`  | Google interface language code                     |
 | `gl`            | string | `"us"`  | Country code controlling prices/availability       |
 | `max_results`   | int    | `40`    | Cap on returned products (page carries ~40)        |
-| `source`        | string | `DEFAULT_SEARCH` or `"auto"` | Engine strategy: `auto` (Google, Bing fallback), `google` (no fallback), `bing` (Bing only) |
+| `source`        | string | `DEFAULT_SEARCH` or `"auto"` | Engine strategy: `auto` (Google → Bing → DuckDuckGo fallback chain), `google` (no fallback), `bing` (Bing only), `duckduckgo` (DuckDuckGo only) |
 
 The default engine can be changed globally with the **`DEFAULT_SEARCH`**
-environment variable (`auto`, `google`, or `bing`, case-insensitive; unset
-means `auto`). An invalid value fails fast at server startup with a clear
-error. A per-call `source` argument always overrides the configured
-default.
+environment variable (`auto`, `google`, `bing`, or `duckduckgo`,
+case-insensitive; unset means `auto`). An invalid value fails fast at server
+startup with a clear error. A per-call `source` argument always overrides the
+configured default.
 
 Returns a `ShoppingSearchResult`: `query`, `resolved_url`, `source`
-(`"google"`, `"bing"`, `"ninja"`, or `"serp"`), `product_count`, `estimated_total`
-(Google's "About N results" hint when present), `note` (diagnostics, e.g. when
-a Bing fallback happened), and `products` in page order.
+(`"google"`, `"bing"`, `"duckduckgo"`, `"ninja"`, or `"serp"`),
+`product_count`, `estimated_total` (Google's "About N results" hint when
+present), `note` (diagnostics, e.g. when a fallback happened), and `products`
+in page order.
 
 ### `search_ninja`
 
@@ -184,6 +190,33 @@ unreachable/bot-checking, and can be requested explicitly with
   product/offer IDs.
 - The `mkt` market is derived from `gl` (e.g. `gl=de` → `mkt=de-DE`).
 
+## DuckDuckGo Shopping provider
+
+DuckDuckGo Shopping (`duckduckgo.com/?ia=shopping&q=...`) is available as the
+last leg of the automatic fallback chain and can be requested explicitly with
+`source="duckduckgo"` (or as the global default via
+`DEFAULT_SEARCH=duckduckgo`).
+
+How it works (verified 2026-12):
+
+- The public DDG page is a JS-only shell, and DDG's own async endpoints
+  (`duckduckgo.com/d.js`, `html.duckduckgo.com`) serve a JavaScript
+  anomaly-detection challenge to non-browser clients. The shopping module's
+  **data endpoint**, however, is not gated:
+  `GET https://links.duckduckgo.com/m.js?shopping=1&o=json&q=<query>&mkt=<market>`
+  returns the full results JSON to plain cookieless HTTP clients — the same
+  request the browser frontend makes for the shopping module.
+- **The data comes from Bing's index** (the response's `source` field is
+  `bing_shopping`), so prices/merchants mirror Bing Shopping and the `mkt`
+  parameter uses Bing market codes derived from `gl`.
+- **~30 products per page, no pagination**: the API's pagination block
+  reports zero pages and offset parameters have no reliable effect, so
+  results are a single page.
+- **Links are DDG redirects** (with tracking payloads); DDG does not expose
+  merchant product URLs in the data payload.
+- Ratings/reviews are whole numbers (0 means none); `low_price` is used as
+  the "was" price when present and different from the current price.
+
 ## Google cookies (important)
 
 Google gates the Shopping results page behind **cookies and IP reputation**.
@@ -253,7 +286,8 @@ Google actively fights automated clients in two observable ways:
 2. **Transient bot-check shells.** After bursts of requests, Google may
    serve the JS-challenge page for a while (minutes). The server detects
    this, retries with backoff, and — if every attempt is blocked — falls
-   back to Bing Shopping (`source="auto"`). Heavy bursts can escalate to an
+   back to Bing Shopping and then DuckDuckGo Shopping (`source="auto"`).
+   Heavy bursts can escalate to an
    IP-level "unusual traffic" block that also affects a regular browser on
    the same network — the fix is to stop requesting for 10–30 minutes.
 
@@ -278,6 +312,7 @@ src/shopping_search_mcp/
 ├── __main__.py      # python -m shopping_search_mcp
 ├── bing.py          # Bing Shopping fallback (fetch + aclick decode + parse)
 ├── cookies.py       # cookie input parsing + resolution (args/env/files)
+├── duckduckgo.py    # DuckDuckGo Shopping provider (m.js JSON data API)
 ├── openwebninja.py  # OpenWebNinja e-commerce API client (search_ninja)
 ├── serpapi.py       # SerpApi e-commerce engines client (search_serp)
 ├── server.py        # MCPServer + search / search_ninja / search_serp tools + main()
@@ -290,6 +325,7 @@ tests/
 ├── test_retry.py           # relevance-scored retry loop (offline, monkeypatched)
 ├── test_bing_parser.py     # Bing fixture parser + aclick decoding
 ├── test_bing_fallback.py   # search engine routing (offline)
+├── test_duckduckgo.py      # DuckDuckGo provider: parse + fetch + chain (offline)
 ├── test_openwebninja.py    # OpenWebNinja client: params, normalization, errors (offline)
 └── test_live.py            # gated behind -m live
 ```

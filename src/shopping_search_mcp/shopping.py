@@ -182,7 +182,9 @@ class Product(BaseModel):
             "does not expose merchant product URLs server-side; they are "
             "generated client-side by the product viewer. Bing results: the "
             "decoded merchant product URL (direct), or a Bing Shopping deep "
-            "link when the redirect could not be decoded."
+            "link when the redirect could not be decoded. DuckDuckGo results: "
+            "a DuckDuckGo redirect URL (DDG does not expose merchant product "
+            "URLs in its data API)."
         )
     )
     product_id: str | None = Field(default=None, description="Google product id (data-pid).")
@@ -198,11 +200,12 @@ class ShoppingSearchResult(BaseModel):
     resolved_url: str | None = Field(
         default=None, description="Final URL of the page that was fetched."
     )
-    source: Literal["google", "bing", "ninja", "serp"] = Field(
+    source: Literal["google", "bing", "ninja", "serp", "duckduckgo"] = Field(
         default="google",
         description=(
             "Which shopping engine produced these results. Falls back to "
-            "'bing' when Google is bot-checking the client; 'ninja' when "
+            "'bing' when Google is bot-checking the client and 'duckduckgo' "
+            "when Bing also fails; 'ninja' when "
             "the results came from the OpenWebNinja e-commerce API; 'serp' "
             "when the results came from the SerpApi e-commerce engines."
         ),
@@ -678,22 +681,30 @@ async def search(
     hl: str = "en",
     gl: str = "us",
     cookie_header: str | None = None,
-    source: Literal["auto", "google", "bing"] = "auto",
+    source: Literal["auto", "google", "bing", "duckduckgo"] = "auto",
     timeout: float = DEFAULT_TIMEOUT,
 ) -> ShoppingSearchResult:
-    """Search Google Shopping, falling back to Bing Shopping when blocked.
+    """Search Google Shopping, with Bing and DuckDuckGo as fallbacks.
 
     ``source`` selects the engine strategy:
 
     * ``"auto"`` (default): try Google first; if every Google attempt is
-      bot-checked, fall back to Bing Shopping and note it in ``result.note``.
+      bot-checked, fall back to Bing Shopping and finally to DuckDuckGo
+      Shopping, noting the fallback chain in ``result.note``.
     * ``"google"``: Google only — re-raises on block, never falls back.
     * ``"bing"``: Bing Shopping only.
+    * ``"duckduckgo"``: DuckDuckGo Shopping only (cookieless JSON data API;
+      cookies are irrelevant for this provider).
 
-    The Bing import is lazy to avoid a circular import (``bing`` reuses the
-    models and helpers defined here).
+    The Bing and DuckDuckGo imports are lazy to avoid a circular import
+    (those modules reuse the models and helpers defined here).
     """
-    from . import bing  # lazy: avoids circular import (bing imports this module)
+    from . import bing, duckduckgo  # lazy: avoids circular imports
+
+    if source == "duckduckgo":
+        return await duckduckgo.search_ddg(
+            query, hl=hl, gl=gl, timeout=timeout
+        )
 
     google_error: GoogleShoppingError | None = None
     if source in ("auto", "google"):
@@ -705,7 +716,23 @@ async def search(
             google_error = exc
             if source == "google":
                 raise
-    result = await bing.search_bing(query, hl=hl, gl=gl, timeout=timeout)
+
+    try:
+        result = await bing.search_bing(query, hl=hl, gl=gl, timeout=timeout)
+    except GoogleShoppingError as bing_error:
+        if source == "bing":
+            raise
+        # "auto": DuckDuckGo is the last resort.
+        ddg_result = await duckduckgo.search_ddg(
+            query, hl=hl, gl=gl, timeout=timeout
+        )
+        ddg_result.note = (
+            "Fell back to DuckDuckGo Shopping: Google failed "
+            f"({type(google_error).__name__ if google_error else 'n/a'}) "
+            f"and Bing failed ({type(bing_error).__name__})."
+        )
+        return ddg_result
+
     if google_error is not None:
         result.note = (
             "Fell back to Bing Shopping: the Google Shopping request failed "

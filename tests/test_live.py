@@ -77,6 +77,34 @@ def test_live_fallback_skips_google_when_source_bing():
     assert result.product_count >= 1
 
 
+# --- DuckDuckGo Shopping provider (no cookies required) ---------------------
+
+
+def test_live_ddg_search_returns_products():
+    """The m.js data endpoint serves cookieless clients; verify fetch +
+    parse end to end."""
+    from shopping_search_mcp.duckduckgo import search_ddg
+
+    result = asyncio.run(search_ddg("dgx spark"))
+    assert result.source == "duckduckgo"
+    assert result.product_count >= 10, (
+        f"expected >=10 products, got {result.product_count}"
+    )
+    assert sum(1 for p in result.products if p.price_value is not None) >= 5
+    assert sum(1 for p in result.products if p.merchant) >= 5
+    assert all(p.link.startswith("http") for p in result.products)
+
+
+def test_live_auto_chain_returns_results():
+    """source='auto' must return products through whatever provider in the
+    Google -> Bing -> DuckDuckGo chain answers first."""
+    from shopping_search_mcp.shopping import search
+
+    result = asyncio.run(search("dgx spark"))
+    assert result.source in ("google", "bing", "duckduckgo")
+    assert result.product_count >= 1
+
+
 # --- OpenWebNinja e-commerce API (metered; needs OPENWEB_NINJA_API_KEY) ----
 
 

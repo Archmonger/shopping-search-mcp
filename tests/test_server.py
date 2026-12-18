@@ -15,7 +15,7 @@ import pytest
 from shopping_search_mcp.server import DEFAULT_SEARCH_ENV
 from shopping_search_mcp.shopping import ShoppingSearchResult
 
-_VALID = ("auto", "google", "bing")
+_VALID = ("auto", "google", "bing", "duckduckgo")
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +80,7 @@ def test_resolver_valid_values(monkeypatch, raw, expected):
     assert module._default_search_source() == expected
 
 
-@pytest.mark.parametrize("raw", ["duckduckgo", "search", "0", "auto google"])
+@pytest.mark.parametrize("raw", ["ddg", "search", "0", "auto google"])
 def test_invalid_env_fails_at_import(monkeypatch, raw):
     """A bad DEFAULT_SEARCH must crash server import with a message naming
     the variable, the valid values, and the offending value — not silently
@@ -107,12 +107,18 @@ def test_schema_default_auto_when_unset(monkeypatch):
     module = _reload_server(monkeypatch, None)
     schema = _source_default(module)
     assert schema["default"] == "auto"
-    assert set(schema["enum"]) == {"auto", "google", "bing"}
+    assert set(schema["enum"]) == {"auto", "google", "bing", "duckduckgo"}
 
 
 @pytest.mark.parametrize(
     ("env_value", "expected"),
-    [("bing", "bing"), ("google", "google"), ("auto", "auto"), ("BING", "bing")],
+    [
+        ("bing", "bing"),
+        ("google", "google"),
+        ("duckduckgo", "duckduckgo"),
+        ("auto", "auto"),
+        ("BING", "bing"),
+    ],
 )
 def test_schema_default_reflects_env(monkeypatch, env_value, expected):
     module = _reload_server(monkeypatch, env_value)

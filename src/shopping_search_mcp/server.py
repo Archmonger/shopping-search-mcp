@@ -1,8 +1,9 @@
 """MCP server exposing shopping search tools over stdio.
 
 Primary engine is Google Shopping; when Google bot-checks the client the
-search transparently falls back to Bing Shopping (see ``shopping.py`` and
-``bing.py``). When ``OPENWEB_NINJA_API_KEY`` is configured, an additional
+search transparently falls back to Bing Shopping and then DuckDuckGo
+Shopping (see ``shopping.py``, ``bing.py`` and ``duckduckgo.py``). When
+``OPENWEB_NINJA_API_KEY`` is configured, an additional
 ``search_ninja`` tool queries individual e-commerce sites through the
 OpenWebNinja API (see ``openwebninja.py``). When ``SERP_API_KEY`` is
 configured, a ``search_serp`` tool queries SerpApi's e-commerce engines
@@ -34,12 +35,13 @@ from .shopping import search as _search
 MAX_RESULTS = 40  # the results page carries ~40 product cards
 
 # Environment variable configuring the default engine for `search`.
-# Valid values: auto (Google, falling back to Bing), google, bing.
+# Valid values: auto (Google -> Bing -> DuckDuckGo), google, bing,
+# duckduckgo.
 DEFAULT_SEARCH_ENV = "DEFAULT_SEARCH"
-_VALID_SEARCH_SOURCES = ("auto", "google", "bing")
+_VALID_SEARCH_SOURCES = ("auto", "google", "bing", "duckduckgo")
 
 
-def _default_search_source() -> Literal["auto", "google", "bing"]:
+def _default_search_source() -> Literal["auto", "google", "bing", "duckduckgo"]:
     """Resolve the default ``source`` for the search tool from the env.
 
     Returns ``"auto"`` when DEFAULT_SEARCH is unset or empty. An invalid
@@ -70,10 +72,10 @@ server = MCPServer(
         "server runs from, Google cookies may be required — see the "
         "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies). "
         "The default engine is configurable with the DEFAULT_SEARCH "
-        "environment variable (auto, google, or bing); by default Google "
-        "is tried first with an automatic fallback to Bing Shopping when "
-        "it is unavailable (set source='google' per call to disable the "
-        "fallback)."
+        "environment variable (auto, google, bing, or duckduckgo); by "
+        "default Google is tried first with an automatic fallback to Bing "
+        "Shopping and then DuckDuckGo Shopping when they are unavailable "
+        "(set source='google' per call to disable the fallback)."
         " search_ninja is also available when OPENWEB_NINJA_API_KEY is "
         "set, querying individual e-commerce sites (amazon, walmart, "
         "ebay, ...) via a metered third-party API. search_serp is also "
@@ -89,7 +91,7 @@ async def search(
     hl: str = "en",
     gl: str = "us",
     max_results: int = MAX_RESULTS,
-    source: Literal["auto", "google", "bing"] = _DEFAULT_SEARCH_SOURCE,
+    source: Literal["auto", "google", "bing", "duckduckgo"] = _DEFAULT_SEARCH_SOURCE,
 ) -> ShoppingSearchResult:
     """Search Google Shopping for a product query and return structured results.
 
@@ -102,15 +104,18 @@ async def search(
         source: Engine strategy; defaults to the DEFAULT_SEARCH environment
             variable ("auto" when unset). "auto" tries Google first and
             falls back to Bing Shopping if Google is bot-checking the
-            client; "google" queries Google only (raises on block); "bing"
-            queries Bing Shopping only.
+            client, then to DuckDuckGo Shopping if Bing also fails;
+            "google" queries Google only (raises on block); "bing" queries
+            Bing Shopping only; "duckduckgo" queries DuckDuckGo Shopping
+            only (cookieless JSON data API).
 
     Returns:
         ShoppingSearchResult with products in page order, including title,
         price (+numeric value and currency), foreign price when shown,
         discount, rating, review count, merchant, and a per-product link
-        (Google Shopping deep link, or the decoded merchant URL for Bing
-        results). The ``source`` field records which engine answered.
+        (Google Shopping deep link, the decoded merchant URL for Bing
+        results, or a DuckDuckGo redirect URL for DuckDuckGo results).
+        The ``source`` field records which engine answered.
     """
     query = (query or "").strip()
     if not query:
@@ -118,7 +123,8 @@ async def search(
     max_results = max(1, min(int(max_results), MAX_RESULTS))
 
     # _search retries Google's probabilistic junk-grid /
-    # bot-check responses, then falls back to Bing Shopping when needed.
+    # bot-check responses, then falls back to Bing Shopping and finally
+    # DuckDuckGo Shopping when needed.
     result = await _search(
         query, hl=hl, gl=gl, cookie_header=current_header(), source=source
     )

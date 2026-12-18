@@ -459,7 +459,7 @@ def test_search_tool_source_enum(monkeypatch):
     tools = asyncio.run(module.server.list_tools())
     search_tool = next(t for t in tools if t.name == "search")
     enum = search_tool.input_schema["properties"]["source"]["enum"]
-    assert enum == ["auto", "google", "bing"]
+    assert enum == ["auto", "google", "bing", "duckduckgo"]
 
 
 def test_tool_error_conversion(monkeypatch):
