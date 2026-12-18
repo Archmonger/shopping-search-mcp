@@ -1,0 +1,127 @@
+name: release
+
+# Tag-triggered release pipeline: test gate -> build -> PyPI -> GitHub Release.
+#
+# Cut a release with:
+#   1. bump `version` in pyproject.toml (and __init__.py) on main, merge
+#   2. git tag v<version> && git push origin v<version>
+#
+# The tag must equal the pyproject version or the build job fails.
+#
+# ONE-TIME PyPI SETUP (trusted publishing, no API-token secret needed):
+#   pypi.org -> account settings -> Publishing -> "Add a new pending
+#   trusted publisher" with:
+#     PyPI project name: shopping-search-mcp
+#     Owner:             Archmonger
+#     Repository name:   shopping-search-mcp
+#     Workflow name:     release.yml
+#     Environment:       (leave blank)
+# Without it, the publish-pypi job fails OIDC verification on the first tag.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test gate (py3.10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned exactly: setup-uv publishes no floating major tag for v10.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.10"
+          enable-cache: true
+
+      - name: Sync dependencies (frozen lockfile)
+        run: uv sync --frozen
+
+      - name: Run test suite
+        # Offline tests only; live-marked tests stay excluded (pyproject
+        # addopts: -m "not live").
+        run: uv run pytest -q
+
+  build:
+    name: build distributions
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Verify tag matches package version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match pyproject version ${PKG_VERSION}"
+            exit 1
+          fi
+          echo "Tag and pyproject version agree: ${PKG_VERSION}"
+
+      - name: Build sdist + wheel
+        run: uv build
+
+      - name: Check distributions
+        run: uvx twine check dist/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # OIDC for PyPI trusted publishing
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      # Trusted publishing: credentials come from the workflow's OIDC token,
+      # verified against the pending-trusted-publisher config on PyPI (see
+      # header). If you ever prefer token auth instead, add
+      #   with:
+      #     password: ${{ secrets.PYPI_API_TOKEN }}
+      # and drop the id-token permission.
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: GitHub Release
+    # Runs only after PyPI publish succeeded, so a GitHub Release never
+    # announces a version that is not actually on PyPI.
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Create GitHub Release with wheel + sdist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
