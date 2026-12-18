@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server (stdio) that gives your AI
 assistant **shopping search**. There is no official free API for Google
-Shopping, so the primary engine fetches the public Shopping results page
+Shopping, so the Google engine fetches the public Shopping results page
 (`https://www.google.com/search?q=...&udm=28`) and parses the server-rendered
 product cards into structured data. Google bot-checks automated clients often
 — especially from datacenter IPs — so the server ships with a multi-engine

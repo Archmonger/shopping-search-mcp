@@ -5,7 +5,19 @@ build-backend = "hatchling.build"
 [project]
 name = "shopping-search-mcp"
 version = "0.5.1"
-description = "MCP server exposing shopping search tools: Google Shopping scraping with Bing/DuckDuckGo fallbacks, plus optional OpenWebNinja and SerpApi engines"
+description = "MCP server for shopping search across Bing, Google, and DuckDuckGo Shopping — structured product results with a configurable engine priority chain, plus optional OpenWebNinja and SerpApi engines"
+authors = [{ name = "Mark Bakhit", email = "16909269+Archmonger@users.noreply.github.com" }]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -27,6 +39,11 @@ dependencies = [
 
 [project.scripts]
 shopping-search-mcp = "shopping_search_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/Archmonger/shopping-search-mcp"
+Repository = "https://github.com/Archmonger/shopping-search-mcp"
+Issues = "https://github.com/Archmonger/shopping-search-mcp/issues"
 
 [dependency-groups]
 dev = [
