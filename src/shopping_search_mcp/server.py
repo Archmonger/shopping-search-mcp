@@ -76,23 +76,24 @@ server = MCPServer(
     name="shopping-search",
     version=__version__,
     instructions=(
-        "Search Google Shopping and return structured product results "
-        "(titles, prices, ratings, merchants). This server scrapes the "
-        "public Google Shopping results page (google.com/search udm=28); "
-        "there is no official free API for it. Depending on the IP the "
-        "server runs from, Google cookies may be required — see the "
-        "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies). "
-        "The enabled engines and their priority order are configurable "
-        "with the ENGINE_PRIORITY environment variable (a comma-separated "
-        "list, e.g. 'bing, google, duckduckgo'); by default Bing is tried "
-        "first, then Google, then DuckDuckGo, falling back to the next "
-        "engine when one is unavailable (set source='google' per call to "
-        "query one engine without fallback)."
-        " search_ninja is also available when OPENWEB_NINJA_API_KEY is "
-        "set, querying individual e-commerce sites (amazon, walmart, "
-        "ebay, ...) via a metered third-party API. search_serp is also "
-        "available when SERP_API_KEY is set, querying SerpApi's e-commerce "
-        "engines (google_shopping, amazon, walmart, ...) — also metered."
+        "Search shopping engines and return structured product results "
+        "(titles, prices, ratings, merchants, product links). There is no "
+        "official free API for Google Shopping, so the engines are queried "
+        "directly: by default Bing Shopping is tried first, then Google "
+        "Shopping (its results page is scraped — depending on the IP the "
+        "server runs from, Google cookies may be required; see the server "
+        "README, GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies), then "
+        "DuckDuckGo Shopping, falling back to the next engine when one is "
+        "unavailable. The enabled engines and their priority order are "
+        "configurable with the ENGINE_PRIORITY environment variable (a "
+        "comma-separated list, e.g. 'bing, google, duckduckgo'); set "
+        "source per call to query one engine without fallback. The "
+        "`source` field on every result records which engine answered. "
+        "search_ninja is also available when OPENWEB_NINJA_API_KEY is set, "
+        "querying individual e-commerce sites (amazon, walmart, ebay, ...) "
+        "via a metered third-party API. search_serp is also available when "
+        "SERP_API_KEY is set, querying SerpApi's e-commerce engines "
+        "(google_shopping, amazon, walmart, ...) — also metered."
     ),
 )
 
@@ -105,7 +106,7 @@ async def search(
     max_results: int = MAX_RESULTS,
     source: Literal["auto", "google", "bing", "duckduckgo"] = "auto",
 ) -> ShoppingSearchResult:
-    """Search Google Shopping for a product query and return structured results.
+    """Search shopping engines for a product query and return structured results.
 
     Args:
         query: Product search terms, e.g. "dgx spark" or "dyson airwrap".
