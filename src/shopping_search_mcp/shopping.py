@@ -198,12 +198,13 @@ class ShoppingSearchResult(BaseModel):
     resolved_url: str | None = Field(
         default=None, description="Final URL of the page that was fetched."
     )
-    source: Literal["google", "bing", "ninja"] = Field(
+    source: Literal["google", "bing", "ninja", "serp"] = Field(
         default="google",
         description=(
             "Which shopping engine produced these results. Falls back to "
             "'bing' when Google is bot-checking the client; 'ninja' when "
-            "the results came from the OpenWebNinja e-commerce API."
+            "the results came from the OpenWebNinja e-commerce API; 'serp' "
+            "when the results came from the SerpApi e-commerce engines."
         ),
     )
     product_count: int

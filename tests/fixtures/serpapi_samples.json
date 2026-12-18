@@ -1,0 +1,463 @@
+{
+ "google_shopping": {
+  "result_key": "shopping_results",
+  "item": {
+   "position": 1,
+   "title": "Apple iPhone 17",
+   "product_id": "19637827",
+   "product_link": "https://www.google.com/search?ibp=oshop&q=iPhone&prds=catalogid:19637827,headlineOfferDocid:17123...",
+   "immersive_product_page_token": "...",
+   "serpapi_immersive_product_api": "https://serpapi.com/search.json?engine=google_immersive_product&page_token=eyJlaSI6IlRpaFphZktGQj...",
+   "source": "Apple",
+   "source_icon": "https://serpapi.com/searches/69592848/images/eca3a6b3.png",
+   "multiple_sources": true,
+   "price": "$829.00",
+   "extracted_price": 829.0,
+   "rating": 4.7,
+   "reviews": 5300,
+   "snippet": "Quality camera (190 user reviews)",
+   "extensions": [
+    "Nearby, 13 mi"
+   ],
+   "thumbnail": "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRSIAUbCDy2xtkPW8ctQDNgiTf194pAZbI7ai1L8YM...",
+   "serpapi_thumbnail": "https://serpapi.com/images/url/xMJOrnicDcnbEkJAGADgJ1oGhZppmpUmOtDBYXLH0mLD4p-m9VS9Tm9T3-33_ZQAfF...",
+   "delivery": "Free next-day delivery"
+  }
+ },
+ "google_shopping_light": {
+  "result_key": "shopping_results",
+  "item": {
+   "position": 1,
+   "title": "Apple MacBook Air 15-inch Laptop M4 chip 10 core CPU",
+   "product_id": "18190989",
+   "product_link": "https://www.google.com/search?ibp=oshop&q=macbook&prds=catalogid:18190989,headlineOfferDocid:7146...",
+   "immersive_product_page_token": "...",
+   "serpapi_immersive_product_api": "https://serpapi.com/search.json?engine=google_immersive_product&page_token=eyJlaSI6bnVsbCwicHJvZH...",
+   "source": "Apple",
+   "source_icon": "https://encrypted-tbn0.gstatic.com/favicon-tbn?q=tbn%3AANd9GcQHXFo_4_jfSkgJGci2J3gMfs5gRtqQjLtWp4...",
+   "multiple_sources": true,
+   "price": "$1,199.00",
+   "extracted_price": 1199.0,
+   "rating": 4.9,
+   "reviews": 4200,
+   "snippet": "Performs well (958 user reviews)",
+   "thumbnail": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcT1d9WXe6icr9FZfSZCpwq0lS1KnamOfy_Nt3OpPv2...",
+   "serpapi_thumbnail": "https://serpapi.com/images/url/BoY0QXicDclJDoIwAADAF8lmBEpijBYhwcgiJAgXA2VrhFpo2XyV3_E3Otf5fhrOKT...",
+   "delivery": "Free next-day delivery"
+  }
+ },
+ "amazon": {
+  "result_key": "organic_results",
+  "item": {
+   "position": 1,
+   "asin": "B073CVZ9GZ",
+   "sponsored": true,
+   "amazon_brand": true,
+   "tags": [
+    "Ground"
+   ],
+   "options_link": "https://www.amazon.com/sspa/click?ie=UTF8&spc=MToyNzA5NTYzMDgyNjQ2MTQ3OjE3NjgyNDM3NDY6c3BfYXRmOjI...",
+   "title": "Amazon Fresh Colombia Ground Coffee, Medium Roast, 12 Ounce",
+   "link": "https://www.amazon.com/sspa/click?ie=UTF8&spc=MToyNzA5NTYzMDgyNjQ2MTQ3OjE3NjgyNDM3NDY6c3BfYXRmOjI...",
+   "link_clean": "https://www.amazon.com/dp/B073CVZ9GZ/",
+   "serpapi_link": "https://serpapi.com/search.json?amazon_domain=amazon.com&asin=B073CVZ9GZ&device=desktop&engine=am...",
+   "thumbnail": "https://m.media-amazon.com/images/I/71IWJhOG57L._AC_UL320_.jpg",
+   "rating": 4.4,
+   "reviews": 22200,
+   "bought_last_month": "10K+ bought in past month",
+   "price": "$6.91",
+   "extracted_price": 6.91,
+   "price_unit": "$0.58/ounce",
+   "extracted_price_unit": 0.58,
+   "save_with_coupon": "Extra 15% off when you subscribe",
+   "snap_ebt_eligible": true,
+   "delivery": [
+    "FREE delivery Sat, Jan 17 on $35 of items shipped by Amazon"
+   ],
+   "climate_pledge_friendly": true,
+   "sustainability_features": [
+    {
+     "position": 1,
+     "name": "Farming practices",
+     "snippet": "Made with materials harvested from responsibly managed farms.",
+     "thumbnail": "https://m.media-amazon.com/images/I/512wYW170mL._SS200_.png",
+     "certified_by": "Rainforest Alliance",
+     "certified_info": "Rainforest Alliance certified products help farmers follow more sustainable, climate-smart farmin..."
+    }
+   ]
+  }
+ },
+ "walmart": {
+  "result_key": "organic_results",
+  "item": {
+   "us_item_id": "15716765",
+   "product_id": "5K530X76O4LD",
+   "title": "Bimbo Soft White Bread, 20 oz, White Bread, Bag",
+   "thumbnail": "https://i5.walmartimages.com/seo/Bimbo-White-Bread-20-count-White-Bread-20-oz-Bag_cdff182c-e8ff-4...",
+   "rating": 4.5,
+   "reviews": 4847,
+   "seller_id": "F55CDC31AB754BB68FE0B39041159D63",
+   "seller_name": "Walmart.com",
+   "two_day_shipping": false,
+   "free_shipping": false,
+   "free_shipping_with_walmart_plus": true,
+   "out_of_stock": false,
+   "sponsored": true,
+   "multiple_options_available": false,
+   "muliple_options_available": false,
+   "primary_offer": {
+    "offer_id": "626FE1B672804490A9F412ABA428C474",
+    "offer_price": 1.98,
+    "min_price": 0
+   },
+   "price_per_unit": {
+    "unit": "each",
+    "amount": "9.9 \u00a2/oz"
+   },
+   "product_page_url": "https://www.walmart.com/ip/Bimbo-White-Bread-20-count-White-Bread-20-oz-Bag/15716765?classType=RE...",
+   "serpapi_product_page_url": "https://serpapi.com/search.json?device=desktop&engine=walmart_product&product_id=15716765"
+  }
+ },
+ "target": {
+  "result_key": "organic_results",
+  "item": {
+   "position": 1,
+   "tcin": "12954155",
+   "title": "Maxwell House Original Medium Roast Ground Coffee - 27.5oz",
+   "link": "https://www.target.com/p/maxwell-house-original-medium-roast-ground-coffee-30-6oz/-/A-12954155",
+   "serpapi_link": "https://serpapi.com/search.json?engine=target_product&store_id=1771&tcin=12954155",
+   "brand": "Maxwell House",
+   "thumbnail": "https://target.scene7.com/is/image/Target/GUEST_c05df5ea-177d-44b7-a0f5-0e221333",
+   "rating": 4.73,
+   "reviews": 972,
+   "price": "$11.99",
+   "extracted_price": 11.99,
+   "old_price": "$14.89",
+   "extracted_old_price": 14.89,
+   "tag": "Sale",
+   "price_unit": "$0.44/ounce",
+   "extracted_price_unit": 0.44,
+   "sponsored": true,
+   "snap_ebt_eligible": true,
+   "fulfillment": {
+    "shipping": "IN_STOCK",
+    "shipping_date": "2026-11-13",
+    "pickup": "IN_STOCK",
+    "pickup_date": "2026-11-05",
+    "same_day_delivery": "IN_STOCK",
+    "in_store": "IN_STOCK"
+   }
+  }
+ },
+ "best_buy": {
+  "result_key": "organic_results",
+  "item": {
+   "sku_id": "6687176",
+   "bsin": "J3PT7KJYXG",
+   "title": "Lenovo - Googlebook 15.3\" 3K 120Hz OLED Touchscreen Laptop - Intel Core Ultra 5 Processor 325 202...",
+   "link": "https://www.bestbuy.com/product/lenovo-googlebook-15-3-3k-120hz-oled-touchscreen-laptop-intel-cor...",
+   "brand": "Lenovo",
+   "model_number": "83W6000EUS",
+   "thumbnail": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/1d85eb77-04de-4410-a57c-12042dd9.jpg",
+   "product_types": [
+    "Laptop Computer"
+   ],
+   "rating": 3.8,
+   "reviews": 40,
+   "price": "$1,099.00",
+   "extracted_price": 1099.0,
+   "badges": [
+    "Special offer"
+   ],
+   "seller_id": "bby",
+   "financing": {
+    "plan": "Deferred",
+    "months": 24,
+    "monthly_payment": "$45.80",
+    "extracted_monthly_payment": 45.8,
+    "rate": 0
+   },
+   "sponsored": true
+  }
+ },
+ "costco": {
+  "result_key": "organic_results",
+  "item": {
+   "position": 1,
+   "product_id": "100361434",
+   "title": "Kirkland Signature Colombian Coffee, Dark Roast, 3 lbs",
+   "link": "https://www.costco.com/p/-/kirkland-signature-colombian-coffee-dark-roast-3-lbs/100361434",
+   "thumbnail": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:0900b973-9c82-4620-b41a-1d05021c/as/10036...",
+   "badges": [
+    "2-Day Delivery"
+   ],
+   "rating": 4.7689,
+   "reviews": 9329,
+   "price": "$24.99",
+   "extracted_price": 24.99,
+   "delivery_availability": "Available",
+   "warehouse_availability": "In Stock"
+  }
+ },
+ "ebay": {
+  "result_key": "organic_results",
+  "item": {
+   "sponsored": true,
+   "title": "2 lb 5 lb 10 lb Colombia Supremo Fresh Roasted Colombian Coffee Beans - Arabica",
+   "subtitle": "Available in Whole Bean Or Ground - Buy More and Save !",
+   "link": "https://www.ebay.com/itm/15301970?_skw=Coffee&var=45314819&itmmeta=01M0ZKK1TGJ0MPCMS2DR635HR8&has...",
+   "serpapi_link": "https://serpapi.com/search.json?ebay_domain=ebay.com&engine=ebay_product&product_id=15301970",
+   "product_id": "15301970",
+   "condition": "Brand New",
+   "price": {
+    "from": {
+     "raw": "$24.60",
+     "extracted": 24.6
+    },
+    "to": {
+     "raw": "$91.01",
+     "extracted": 91.01
+    }
+   },
+   "shipping": "Free delivery",
+   "location": "Located in United States",
+   "buying_format": "buy_it_now",
+   "thumbnail": "https://i.ebayimg.com/images/g/o5sAAOSwi4pa9xkT/s-l500.webp",
+   "seller": {
+    "username": "vilarimports",
+    "reviews": 37100,
+    "positive_feedback_in_percentage": 99.6
+   }
+  }
+ },
+ "home_depot": {
+  "result_key": "products",
+  "item": {
+   "position": 1,
+   "product_id": "332569266",
+   "title": "ONE+ 18V Cordless 3/8 in. Drill/Driver Kit with 1.5 Ah Battery, Charger, and Drill and Impact Dri...",
+   "thumbnails": [
+    [
+     "https://images.thdstatic.com/productImages/30efaa1d-3665-4f2c-bed9-049843b8/svn/ryobi-power-drill..."
+    ]
+   ],
+   "link": "https://www.homedepot.com/p/RYOBI-ONE-18V-Cordless-3-8-in-Drill-Driver-Kit-with-1-5-Ah-Battery-Ch...",
+   "serpapi_link": "https://serpapi.com/search.json?delivery_zip=04401&engine=home_depot_product&product_id=332569266...",
+   "model_number": "PCL201K1-A98401",
+   "brand": "RYOBI",
+   "collection": "https://www.homedepot.com",
+   "rating": 4.5774,
+   "reviews": 3273,
+   "price": 59.94,
+   "price_was": 65.94,
+   "price_saving": 6.0,
+   "percentage_off": 9.0,
+   "price_badge": "Special-Buy",
+   "badges": [
+    "exclusive"
+   ],
+   "delivery": {
+    "free": true,
+    "free_delivery_threshold": false
+   },
+   "pickup": {
+    "free_ship_to_store": true
+   }
+  }
+ },
+ "lowes": {
+  "result_key": "products",
+  "item": {
+   "position": 1,
+   "product_id": "1002689914",
+   "title": "V20 20-volt Max 2-Tool Power Tool Combo Kit with Soft Case (2-Batteries and Charger Included)",
+   "brand": "CRAFTSMAN",
+   "link": "https://www.lowes.com/pd/CRAFTSMAN-V20-2-Tool-20-Volt-Max-Power-Tool-Combo-Kit-with-Soft-Case-Cha...",
+   "image": "https://mobileimages.lowes.com/productimages/f3f49ca4-f623-4fdb-bcd5-76fa1ec2/85042845.jpeg",
+   "thumbnails": [
+    "https://mobileimages.lowes.com/productimages/4f9368d1-13d6-402c-8328-24d844fe/66145236.jpeg"
+   ],
+   "videos": [
+    {
+     "link": "https://cdnapisec.kaltura.com/p/4215793/sp/421579300/playManifest/entryId/1_3prsxokk/format/apple...",
+     "title": "Craftsman V20 20V Max 2-Tool Kit: Power and Precision",
+     "description": "Tackle any project with the Craftsman V20 20V Max 2-Tool Kit, featuring a cordless drill and impa...",
+     "duration": 49041,
+     "imported_date": "06/03/2022",
+     "thumbnail": "https://mobileimages.lowes.com/productimages/abd38768-2b1f-46e5-a44e-81a4b74e/CMCK200C2-50-EN-VFB..."
+    }
+   ],
+   "item_number": "1045301",
+   "model_number": "CMCK200C2",
+   "rating": 4.6,
+   "reviews": 2007,
+   "categories": [
+    {
+     "id": "100694",
+     "name": "COMBO_KITS"
+    }
+   ],
+   "specifications": {
+    "battery_voltage": "20-volt max",
+    "number_of_batteries_included": "2"
+   },
+   "price": 99.0,
+   "price_was": 149.0,
+   "price_saving": 50.0,
+   "percentage_off": 33.0,
+   "discount_starts_at": "2026-09-28T00:00:00.000Z",
+   "discount_ends_at": "2026-12-03T02:59:00.000Z",
+   "fulfillment": {
+    "delivery": {
+     "available": true,
+     "free": true
+    },
+    "pickup": {
+     "available": false,
+     "quantity": 0
+    },
+    "minimum_purchase_quantity": 0,
+    "maximum_purchase_quantity": 0
+   },
+   "shipping_promotions": [
+    {
+     "name": "Free Parcel Shipping $25 Guest Customers - UPS",
+     "type": "ExtOrderLevelFixedShippingDiscount"
+    }
+   ],
+   "badges": [
+    "Last Chance Savings"
+   ]
+  }
+ },
+ "bing_shopping": {
+  "result_key": "shopping_results",
+  "item": {
+   "link": "https://www.bing.com/ck/a?!&&p=bbf0d5c0JmltdHM9MTc2NzM5ODQwMA&ptn=3&ver=2&hsh=4&fclid=30df5995-62...",
+   "title": "The Original Donut Shop Single-Serve Coffee K-Cup, Medium Roast, Carton Of 48 ODFN744377",
+   "thumbnails": [
+    "https://th.bing.com/th?id=OPHS.o%2buhJpD99KXK%2fA474C474&w=220&h=220&c=17&o=5&pid=21.1"
+   ],
+   "seller": "OfficeSupply.com",
+   "price": "$30.08",
+   "extracted_price": 30.08,
+   "rating": 4.3,
+   "reviews": "5K+",
+   "external_link": "https://www.officesupply.com/cleaning-breakroom/food-beverage-supplies/foods-beverages/coffee/ori..."
+  }
+ },
+ "duckduckgo_shopping": {
+  "result_key": "shopping_results",
+  "item": {
+   "position": 1,
+   "title": "Organic Coffee | Paleovalley | Ground Coffee | Certified Organic Coffee | Low Acid Coffee",
+   "product_id": "17896292",
+   "link": "https://paleovalley.com/store/coffee?nbt=nb%3Amicrosoft%3As%3A520834861%3A13293120%3A83082234&nb_...",
+   "source": "Paleovalley",
+   "price": "$19.99",
+   "extracted_price": 19.99,
+   "rating": 4.5,
+   "reviews": 30,
+   "snippet": "Paleovalley Polyphenol-Dense, Organic Coffee, a mix of bold flavor and health benefits. This medi...",
+   "thumbnail": "https://www.bing.com/th?id=OPHS.TXv1zgsJDcVfcQ474C474&o=5&pid=21.1",
+   "sponsored": true
+  }
+ },
+ "flipkart": {
+  "result_key": "organic_results",
+  "item": {
+   "position": 1,
+   "product_id": "MOBHQV9YCUG4ZQZK",
+   "title": "Apple iPhone 17 (Black, 256 GB)",
+   "brand": "Apple",
+   "link": "https://www.flipkart.com/apple-iphone-17-black-256-gb/p/itmc61b4045?pid=MOBHQV9YCUG4ZQZK&lid=LSTM...",
+   "link_clean": "https://www.flipkart.com/apple-iphone-17-black-256-gb/p/itmc61b4045?pid=MOBHQV9YCUG4ZQZK",
+   "serpapi_flipkart_product_link": "https://serpapi.com/search.json?engine=flipkart_product&product_id=MOBHQV9YCUG4ZQZK",
+   "thumbnail": "https://rukminim2.flixcart.com/image/312/312/xif0q/mobile/2/p/o/-original-imahqvad9pbyujab.jpeg?q=70",
+   "thumbnails": [
+    "https://rukminim2.flixcart.com/image/312/312/xif0q/mobile/2/p/o/-original-imahqvad9pbyujab.jpeg?q=70"
+   ],
+   "rating": 4.6,
+   "reviews": 3562,
+   "ratings_count": 51873,
+   "ratings": [
+    {
+     "stars": 1,
+     "count": 2146
+    }
+   ],
+   "price": "\u20b989,100",
+   "extracted_price": 89100,
+   "old_price": "\u20b999,900",
+   "extracted_old_price": 99900,
+   "discount": "10% off",
+   "extracted_discount": 10,
+   "warranty": "Apple One (1) Year Limited Warranty",
+   "badges": [
+    "Bestseller"
+   ],
+   "flipkart_assured": true
+  }
+ },
+ "tesco": {
+  "result_key": "organic_results",
+  "item": {
+   "product_id": "312095473",
+   "gtin": "08711000",
+   "title": "L'or. Classique Instant Coffee 150G",
+   "link": "https://www.tesco.com/shop/en-GB/products/312095473",
+   "serpapi_link": "https://serpapi.com/search.json?engine=tesco_product&product_id=312095473&tesco_domain=tesco.com",
+   "brand": "L'OR",
+   "thumbnail": "https://digitalcontent.api.tesco.com/v2/media/ghs/0922290f-ea9c-4724-bb21-00a5e5c4/c49696f0-6234-...",
+   "rating": 4.0,
+   "reviews": 67,
+   "price": "\u00a38.15",
+   "extracted_price": 8.15,
+   "price_unit": "\u00a354.33/kg",
+   "extracted_price_unit": 54.33,
+   "categories": [
+    "Groceries & Essentials"
+   ],
+   "sponsored": true
+  }
+ },
+ "trader_joes": {
+  "result_key": "organic_results",
+  "item": {
+   "product_id": "097234",
+   "title": "Pumpkin Spice Coffee",
+   "link": "https://www.traderjoes.com/home/products/pdp/pumpkin-spice-coffee-097234",
+   "serpapi_link": "https://serpapi.com/search.json?engine=trader_joes_product&product_id=097234",
+   "thumbnail": "https://www.traderjoes.com/content/dam/trjo/products/m304/97234.png/jcr:content/renditions/cq5dam...",
+   "category": "Coffee & Tea",
+   "category_link": "https://www.traderjoes.com/home/products/category/coffee-tea-194",
+   "price": "$9.99",
+   "extracted_price": 9.99,
+   "size": "14 Oz"
+  }
+ },
+ "barnes_and_noble": {
+  "result_key": "organic_results",
+  "item": {
+   "position": 1,
+   "title": "Murder on the Orient Express: A Hercule Poirot Mystery: The Official Authorized Edition",
+   "link": "https://www.barnesandnoble.com/w/murder-on-the-orient-express-agatha-christie/1144769025?ean=9780...",
+   "ean": "97800633",
+   "work_id": "1144769025",
+   "contributors": [
+    {
+     "name": "Agatha Christie",
+     "role": "Author",
+     "link": "https://www.barnesandnoble.com/authors/agatha-christie?contributorId=170686"
+    }
+   ],
+   "format": "Paperback",
+   "series": "Hercule Poirot Series",
+   "series_number": 9,
+   "publication_time_iso8601": "2024-06-25T04:00:00Z",
+   "price": 18.99,
+   "sales_rank": 2224,
+   "thumbnail": "https://cdn.shopify.com/s/files/1/0674/5433/7265/files/97800633_p0.jpg?v=1765252247"
+  }
+ }
+}

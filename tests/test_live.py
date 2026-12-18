@@ -101,3 +101,65 @@ def test_live_ninja_amazon_search():
     assert all(p.title for p in result.products)
     assert sum(1 for p in result.products if p.price_value is not None) >= 3
     assert all(p.link.startswith("https://www.amazon.") for p in result.products)
+
+
+# --- SerpApi e-commerce engines (metered; needs SERP_API_KEY) --------------
+
+
+def test_live_serp_google_shopping():
+    """One request against the metered SerpApi Google Shopping engine with
+    the canonical query. Skipped unless SERP_API_KEY is set."""
+    import os
+
+    from shopping_search_mcp.serpapi import search_serp
+
+    if not os.environ.get("SERP_API_KEY", "").strip():
+        pytest.skip("SERP_API_KEY not set")
+
+    result = asyncio.run(search_serp("google_shopping", "dgx spark", limit=10))
+    assert result.source == "serp"
+    assert result.product_count >= 1, (
+        f"expected products, got {result.product_count} (note: {result.note})"
+    )
+    assert all(p.title for p in result.products)
+    assert sum(1 for p in result.products if p.price_value is not None) >= 1
+    assert sum(1 for p in result.products if p.merchant) >= 1
+
+
+@pytest.mark.parametrize("engine", [
+    "google_shopping",
+    "google_shopping_light",
+    "amazon",
+    "walmart",
+    "target",
+    "best_buy",
+    "costco",
+    "ebay",
+    "home_depot",
+    "lowes",
+    "bing_shopping",
+    "duckduckgo_shopping",
+    "flipkart",
+    "tesco",
+    "trader_joes",
+    "barnes_and_noble",
+])
+def test_live_serp_engine_sweep(engine):
+    """One minimal request per SerpApi engine to verify the real response
+    still matches the documented shapes (16 quota units total). Catalog
+    coverage varies by retailer, so only returned products are asserted."""
+    import os
+
+    from shopping_search_mcp.serpapi import search_serp
+
+    if not os.environ.get("SERP_API_KEY", "").strip():
+        pytest.skip("SERP_API_KEY not set")
+
+    result = asyncio.run(search_serp(engine, "coffee", limit=3))
+    assert result.source == "serp"
+    assert result.product_count <= 3
+    for product in result.products:
+        assert product.title, f"{engine}: product without title"
+        assert product.link.startswith("http"), (
+            f"{engine}: product without link: {product.title!r}"
+        )

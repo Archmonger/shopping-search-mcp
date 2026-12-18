@@ -4,7 +4,9 @@ Primary engine is Google Shopping; when Google bot-checks the client the
 search transparently falls back to Bing Shopping (see ``shopping.py`` and
 ``bing.py``). When ``OPENWEB_NINJA_API_KEY`` is configured, an additional
 ``search_ninja`` tool queries individual e-commerce sites through the
-OpenWebNinja API (see ``openwebninja.py``).
+OpenWebNinja API (see ``openwebninja.py``). When ``SERP_API_KEY`` is
+configured, a ``search_serp`` tool queries SerpApi's e-commerce engines
+(see ``serpapi.py``).
 """
 
 from __future__ import annotations
@@ -14,12 +16,18 @@ import os
 from typing import Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from . import __version__
 from .cookies import configure as configure_cookies
 from .cookies import current_header
 from .openwebninja import API_KEY_ENV, Platform
+from .openwebninja import OpenWebNinjaError
 from .openwebninja import search_ninja as _search_ninja
+from .serpapi import API_KEY_ENV as SERP_API_KEY_ENV
+from .serpapi import SerpPlatform
+from .serpapi import SerpApiError
+from .serpapi import search_serp as _search_serp
 from .shopping import ShoppingSearchResult
 from .shopping import search as _search
 
@@ -39,7 +47,9 @@ server = MCPServer(
         "Shopping (set source='google' to disable the fallback)."
         " search_ninja is also available when OPENWEB_NINJA_API_KEY is "
         "set, querying individual e-commerce sites (amazon, walmart, "
-        "ebay, ...) via a metered third-party API."
+        "ebay, ...) via a metered third-party API. search_serp is also "
+        "available when SERP_API_KEY is set, querying SerpApi's e-commerce "
+        "engines (google_shopping, amazon, walmart, ...) — also metered."
     ),
 )
 
@@ -137,16 +147,101 @@ if os.environ.get(API_KEY_ENV, "").strip():
         if not query:
             raise ValueError("query must not be empty")
         limit = max(1, min(int(limit), 50))
-        return await _search_ninja(
-            platform,
-            query,
-            limit=limit,
-            hl=hl,
-            gl=gl,
-            sort_by=sort_by,
-            min_price=min_price,
-            max_price=max_price,
-        )
+        try:
+            return await _search_ninja(
+                platform,
+                query,
+                limit=limit,
+                hl=hl,
+                gl=gl,
+                sort_by=sort_by,
+                min_price=min_price,
+                max_price=max_price,
+            )
+        except OpenWebNinjaError as exc:
+            # Re-raise as ToolError so the API's own message (bad key,
+            # quota exhausted, HTTP status) reaches the model; any other
+            # exception would be hidden behind a generic wrapper.
+            raise ToolError(str(exc)) from exc
+
+
+if os.environ.get(SERP_API_KEY_ENV, "").strip():
+
+    @server.tool()
+    async def search_serp(
+        platform: SerpPlatform,
+        query: str,
+        limit: int = 10,
+        hl: str = "en",
+        gl: str = "us",
+        sort_by: str | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        free_shipping: bool | None = None,
+        page: int = 1,
+    ) -> ShoppingSearchResult:
+        """Search a specific e-commerce site via the SerpApi e-commerce engines.
+
+        Use this to query one site directly (google_shopping,
+        google_shopping_light, amazon, walmart, target, best_buy, costco,
+        ebay, home_depot, lowes, bing_shopping, duckduckgo_shopping,
+        flipkart, tesco, trader_joes, or barnes_and_noble). This is a
+        METERED third-party API (plans cap searches per month, e.g. 250 on
+        the free tier) — use it sparingly and prefer `search` for general
+        product queries. Identical query+parameter repeats within 1h are
+        served from SerpApi's cache and do not count against the quota.
+
+        Args:
+            platform: Which e-commerce engine/site to search.
+            query: Product search terms, e.g. "dgx spark".
+            limit: Maximum number of products to return (1-50; the first
+                page is truncated to this).
+            hl: Language code (default "en"); applies to the Google
+                engines (google_shopping, google_shopping_light).
+            gl: Country code (default "us") selecting the marketplace
+                where supported (google_shopping, google_shopping_light,
+                best_buy, home_depot).
+            sort_by: Friendly sort key mapped per engine: "relevance",
+                "price_asc", "price_desc", "rating", "best_seller",
+                "newest" (plus "discount" for best_buy, "featured" for
+                target). Unsupported combinations are ignored.
+            min_price: Optional minimum price filter (not supported by
+                every engine).
+            max_price: Optional maximum price filter (not supported by
+                every engine).
+            free_shipping: Optional free-shipping filter (google_shopping,
+                google_shopping_light, lowes only).
+            page: Result page (supported by amazon, walmart, target,
+                best_buy, home_depot, lowes, ebay; the Google engines do
+                not paginate).
+
+        Returns:
+            ShoppingSearchResult with ``source='serp'``: products with
+            title, price, rating, review count, seller/merchant, delivery
+            note where offered, and the direct product URL on that site.
+        """
+        query = (query or "").strip()
+        if not query:
+            raise ValueError("query must not be empty")
+        limit = max(1, min(int(limit), 50))
+        try:
+            return await _search_serp(
+                platform,
+                query,
+                limit=limit,
+                hl=hl,
+                gl=gl,
+                sort_by=sort_by,
+                min_price=min_price,
+                max_price=max_price,
+                free_shipping=free_shipping,
+                page=page,
+            )
+        except SerpApiError as exc:
+            # Re-raise as ToolError so the API's own message (bad key,
+            # quota exhausted, HTTP status) reaches the model; any other
+            # exception would be hidden behind a generic wrapper.
+            raise ToolError(str(exc)) from exc
 
 
 def main(argv: list[str] | None = None) -> None:

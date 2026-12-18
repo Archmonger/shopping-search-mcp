@@ -17,6 +17,9 @@ Additionally, when `OPENWEB_NINJA_API_KEY` is configured, a `search_ninja`
 tool queries individual e-commerce sites (Amazon, Walmart, eBay, …) through
 the metered [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt)
 API.
+When `SERP_API_KEY` is configured, a `search_serp` tool queries the same
+retailers through the metered [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail)
+e-commerce engines (16 platforms, including a Google Shopping engine).
 
 ## What it returns
 
@@ -66,15 +69,17 @@ The server speaks MCP over **stdio** (the default and only transport for now).
       "args": ["shopping-search-mcp"],
       "env": {
         "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=...",
-        "OPENWEB_NINJA_API_KEY": "ak_..."
+        "OPENWEB_NINJA_API_KEY": "ak_...",
+        "SERP_API_KEY": "..."
       }
     }
   }
 }
 ```
 
-(The `OPENWEB_NINJA_API_KEY` is optional — see [search_ninja](#search_ninja);
-the tool only appears when the variable is set.)
+(The `OPENWEB_NINJA_API_KEY` and `SERP_API_KEY` are optional — see
+[search_ninja](#search_ninja) and [search_serp](#search_serp); those tools
+only appear when the respective variables are set.)
 
 (For a local checkout use `"args": ["--from", "/path/to/shopping-search-mcp",
 "shopping-search-mcp"]` with `"command": "uvx"`.)
@@ -94,7 +99,7 @@ Search Google Shopping and return structured product results.
 | `source`        | string | `"auto"`| Engine strategy: `auto` (Google, Bing fallback), `google` (no fallback), `bing` (Bing only) |
 
 Returns a `ShoppingSearchResult`: `query`, `resolved_url`, `source`
-(`"google"`, `"bing"`, or `"ninja"`), `product_count`, `estimated_total`
+(`"google"`, `"bing"`, `"ninja"`, or `"serp"`), `product_count`, `estimated_total`
 (Google's "About N results" hint when present), `note` (diagnostics, e.g. when
 a Bing fallback happened), and `products` in page order.
 
@@ -120,6 +125,35 @@ Real-Time E-commerce Data API. The tool **only appears when
 | `min_price` / `max_price` | number | `null` | Price filters (not supported by every platform) |
 
 Returns the same `ShoppingSearchResult` shape with `source="ninja"`: direct
+product URLs on the queried site, seller/merchant names, ratings and review
+counts where the platform exposes them. Errors (bad key, quota exhausted,
+backend failures) surface as MCP tool errors mentioning the HTTP status.
+
+### `search_serp`
+
+Search a specific e-commerce site through the
+[SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) e-commerce
+API. The tool **only appears when `SERP_API_KEY` is set** in the server's
+environment.
+
+> **Metered API:** plans cap monthly searches (250 on the free tier).
+> Prefer `search` for general queries; use this for site-specific searches
+> and keep call volume low. Identical query+parameter repeats within 1h are
+> served from SerpApi's cache and do not count against the quota.
+
+| Parameter   | Type   | Default | Description                                          |
+| ----------- | ------ | ------- | ---------------------------------------------------- |
+| `platform`  | string | (req.)  | One of `google_shopping`, `google_shopping_light`, `amazon`, `walmart`, `target`, `best_buy`, `costco`, `ebay`, `home_depot`, `lowes`, `bing_shopping`, `duckduckgo_shopping`, `flipkart`, `tesco`, `trader_joes`, `barnes_and_noble` |
+| `query`     | string | (req.)  | Product search terms                                 |
+| `limit`     | int    | `10`    | Max products to return (1–50)                        |
+| `hl`        | string | `"en"`  | Language code (Google engines only)                  |
+| `gl`        | string | `"us"`  | Country code (Google engines, `best_buy`, `home_depot`) |
+| `sort_by`   | string | `null`  | Friendly sort key mapped per engine: `relevance`, `price_asc`, `price_desc`, `rating`, `best_seller`, `newest` (plus `discount` for `best_buy`, `featured` for `target`; unsupported combinations are ignored) |
+| `min_price` / `max_price` | number | `null` | Price filters (not supported by every engine) |
+| `free_shipping` | bool | `null` | Free-shipping filter (`google_shopping`, `google_shopping_light`, `lowes` only) |
+| `page`      | int    | `1`     | Result page (`amazon`, `walmart`, `target`, `best_buy`, `home_depot`, `lowes`, `ebay`; the Google engines do not paginate) |
+
+Returns the same `ShoppingSearchResult` shape with `source="serp"`: direct
 product URLs on the queried site, seller/merchant names, ratings and review
 counts where the platform exposes them. Errors (bad key, quota exhausted,
 backend failures) surface as MCP tool errors mentioning the HTTP status.
@@ -233,7 +267,8 @@ src/shopping_search_mcp/
 ├── bing.py          # Bing Shopping fallback (fetch + aclick decode + parse)
 ├── cookies.py       # cookie input parsing + resolution (args/env/files)
 ├── openwebninja.py  # OpenWebNinja e-commerce API client (search_ninja)
-├── server.py        # MCPServer + search / search_ninja tools + main()
+├── serpapi.py       # SerpApi e-commerce engines client (search_serp)
+├── server.py        # MCPServer + search / search_ninja / search_serp tools + main()
 └── shopping.py      # page fetch (httpx) + card parsing (lxml) + models + fallback
 tests/
 ├── fixtures/               # product cards captured from real results pages

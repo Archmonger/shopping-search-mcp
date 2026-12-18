@@ -460,3 +460,19 @@ def test_search_tool_source_enum(monkeypatch):
     search_tool = next(t for t in tools if t.name == "search")
     enum = search_tool.input_schema["properties"]["source"]["enum"]
     assert enum == ["auto", "google", "bing"]
+
+
+def test_tool_error_conversion(monkeypatch):
+    """OpenWebNinjaError must surface as ToolError so the API's message
+    (key, quota, HTTP status) reaches the model, not a generic wrapper."""
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    module = _reload_server_with_key(monkeypatch, "test-key")
+
+    async def boom(*args, **kwargs):
+        raise module.OpenWebNinjaError("quota exhausted (HTTP 402)")
+
+    monkeypatch.setattr(module, "_search_ninja", boom)
+    with pytest.raises(ToolError) as excinfo:
+        asyncio.run(module.search_ninja("amazon", "coffee"))
+    assert "quota exhausted" in str(excinfo.value)
