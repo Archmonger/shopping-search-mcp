@@ -253,7 +253,14 @@ How to fix:
    - The minimum useful subset observed to work: NID, AEC, DV, SIDCC,
      SEARCH_SAMESITE. No Google account login is required.
 2. Run this server from a residential/normal IP — datacenter IPs are
-   frequently served the bot-check page even with fresh cookies."""
+   frequently served the bot-check page even with fresh cookies.
+3. If you have been making frequent requests, Google may have
+   temporarily flagged this IP. The flag typically expires after
+   30-60 minutes of no traffic; keep requesting anyway and it can
+   extend. Verified dead ends while flagged: following the page's
+   "enablejs" retry link, rotating to freshly-issued NID/SIDCC
+   cookies, and browser-impersonating TLS clients — only waiting
+   (or changing IP) clears it."""
 
 
 async def fetch_search_html(
