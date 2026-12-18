@@ -146,7 +146,9 @@ Google actively fights automated clients in two observable ways:
 2. **Transient bot-check shells.** After bursts of requests, Google may
    serve the JS-challenge page for a while (minutes). The server detects
    this, retries with backoff, and raises a clear error if every attempt is
-   blocked.
+   blocked. Heavy bursts can escalate to an IP-level "unusual traffic"
+   block that also affects a regular browser on the same network — the fix
+   is to stop requesting for 10–30 minutes.
 
 Practical guidance: keep query volume modest (a few searches per minute),
 and treat a `note` warning as "retry later". Fresh cookies from a real
@@ -171,10 +173,12 @@ src/google_shopping_mcp/
 ├── server.py        # MCPServer + google_shopping_search tool + main()
 └── shopping.py      # page fetch (httpx) + card parsing (lxml) + models
 tests/
-├── fixtures/        # product cards captured from real results pages
+├── fixtures/               # product cards captured from real results pages
 ├── test_cookies.py
-├── test_parser.py
-└── test_live.py     # gated behind -m live
+├── test_parser.py          # fixture-driven parser tests
+├── test_merchant_variants.py  # label-format variants (Was/badges/returns/K-counts)
+├── test_retry.py           # relevance-scored retry loop (offline, monkeypatched)
+└── test_live.py            # gated behind -m live
 ```
 
 ## License
