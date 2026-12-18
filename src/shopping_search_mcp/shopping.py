@@ -45,7 +45,7 @@ __all__ = [
     "fetch_search_html",
     "parse_search_page",
     "search_shopping",
-    "search_with_fallback",
+    "search",
 ]
 
 SEARCH_URL = "https://www.google.com/search"
@@ -198,11 +198,12 @@ class ShoppingSearchResult(BaseModel):
     resolved_url: str | None = Field(
         default=None, description="Final URL of the page that was fetched."
     )
-    source: Literal["google", "bing"] = Field(
+    source: Literal["google", "bing", "ninja"] = Field(
         default="google",
         description=(
             "Which shopping engine produced these results. Falls back to "
-            "'bing' when Google is bot-checking the client."
+            "'bing' when Google is bot-checking the client; 'ninja' when "
+            "the results came from the OpenWebNinja e-commerce API."
         ),
     )
     product_count: int
@@ -670,7 +671,7 @@ async def search_shopping(
     return result
 
 
-async def search_with_fallback(
+async def search(
     query: str,
     *,
     hl: str = "en",

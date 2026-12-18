@@ -1,4 +1,4 @@
-"""Unit tests for search_with_fallback (Google -> Bing Shopping fallback).
+"""Unit tests for search (Google -> Bing Shopping fallback).
 
 No network: ``search_shopping`` and ``bing.search_bing`` are monkeypatched.
 """
@@ -13,7 +13,7 @@ from shopping_search_mcp.shopping import (
     GoogleShoppingError,
     Product,
     ShoppingSearchResult,
-    search_with_fallback,
+    search,
 )
 
 
@@ -82,7 +82,7 @@ def patched(monkeypatch):
 class TestAuto:
     def test_google_success_skips_bing(self, patched):
         calls, _ = patched
-        res = asyncio.run(search_with_fallback("dgx spark"))
+        res = asyncio.run(search("dgx spark"))
         assert calls == ["google"]
         assert res.source == "google"
         assert res.note is None
@@ -90,7 +90,7 @@ class TestAuto:
     def test_google_blocked_falls_back_to_bing(self, patched):
         calls, holder = patched
         holder["google"] = BlockedError("bot check")
-        res = asyncio.run(search_with_fallback("dgx spark"))
+        res = asyncio.run(search("dgx spark"))
         assert calls == ["google", "bing"]
         assert res.source == "bing"
         assert res.note and "Fell back to Bing Shopping" in res.note
@@ -99,7 +99,7 @@ class TestAuto:
     def test_google_generic_error_also_falls_back(self, patched):
         calls, holder = patched
         holder["google"] = GoogleShoppingError("something else went wrong")
-        res = asyncio.run(search_with_fallback("dgx spark"))
+        res = asyncio.run(search("dgx spark"))
         assert calls == ["google", "bing"]
         assert res.source == "bing"
 
@@ -108,7 +108,7 @@ class TestAuto:
         holder["google"] = BlockedError("bot check")
         holder["bing"] = bing.BingShoppingError("bing layout changed")
         with pytest.raises(bing.BingShoppingError):
-            asyncio.run(search_with_fallback("dgx spark"))
+            asyncio.run(search("dgx spark"))
 
 
 class TestSourceGoogle:
@@ -116,12 +116,12 @@ class TestSourceGoogle:
         calls, holder = patched
         holder["google"] = BlockedError("bot check")
         with pytest.raises(BlockedError):
-            asyncio.run(search_with_fallback("dgx spark", source="google"))
+            asyncio.run(search("dgx spark", source="google"))
         assert calls == ["google"]
 
     def test_google_only_success(self, patched):
         calls, _ = patched
-        res = asyncio.run(search_with_fallback("dgx spark", source="google"))
+        res = asyncio.run(search("dgx spark", source="google"))
         assert calls == ["google"]
         assert res.source == "google"
 
@@ -129,7 +129,7 @@ class TestSourceGoogle:
 class TestSourceBing:
     def test_bing_only_never_touches_google(self, patched):
         calls, _ = patched
-        res = asyncio.run(search_with_fallback("dgx spark", source="bing"))
+        res = asyncio.run(search("dgx spark", source="bing"))
         assert calls == ["bing"]
         assert res.source == "bing"
         assert res.note is None  # no Google failure to explain
@@ -138,7 +138,7 @@ class TestSourceBing:
         calls, holder = patched
         holder["bing"] = bing.BingShoppingError("no cards")
         with pytest.raises(bing.BingShoppingError):
-            asyncio.run(search_with_fallback("dgx spark", source="bing"))
+            asyncio.run(search("dgx spark", source="bing"))
 
 
 class TestArgsPassthrough:
@@ -151,7 +151,7 @@ class TestArgsPassthrough:
 
         monkeypatch.setattr(shopping, "search_shopping", spy_google)
         asyncio.run(
-            search_with_fallback("dyson airwrap", hl="de", gl="de", cookie_header="NID=x")
+            search("dyson airwrap", hl="de", gl="de", cookie_header="NID=x")
         )
         assert seen["google"] == (
             "dyson airwrap",

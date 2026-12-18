@@ -70,8 +70,34 @@ def test_live_bing_search_returns_products():
 
 def test_live_fallback_skips_google_when_source_bing():
     """source='bing' must not touch Google at all."""
-    from shopping_search_mcp.shopping import search_with_fallback
+    from shopping_search_mcp.shopping import search
 
-    result = asyncio.run(search_with_fallback("dgx spark", source="bing"))
+    result = asyncio.run(search("dgx spark", source="bing"))
     assert result.source == "bing"
     assert result.product_count >= 1
+
+
+# --- OpenWebNinja e-commerce API (metered; needs OPENWEB_NINJA_API_KEY) ----
+
+
+def test_live_ninja_amazon_search():
+    """One request against the metered OpenWebNinja API — verify the real
+    response still matches the documented field shapes. Skipped unless
+    OPENWEB_NINJA_API_KEY is set."""
+    import os
+
+    from shopping_search_mcp.openwebninja import search_ninja
+
+    if not os.environ.get("OPENWEB_NINJA_API_KEY", "").strip():
+        pytest.skip("OPENWEB_NINJA_API_KEY not set")
+
+    result = asyncio.run(
+        search_ninja("amazon", "dgx spark", limit=5)
+    )
+    assert result.source == "ninja"
+    assert result.product_count >= 3, (
+        f"expected >=3 products, got {result.product_count} (note: {result.note})"
+    )
+    assert all(p.title for p in result.products)
+    assert sum(1 for p in result.products if p.price_value is not None) >= 3
+    assert all(p.link.startswith("https://www.amazon.") for p in result.products)

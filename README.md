@@ -13,6 +13,11 @@ back to [Bing Shopping](https://www.bing.com/shop)**, which serves the full
 results page to cookieless HTTP clients. The `source` field on every result
 tells you which engine answered.
 
+Additionally, when `OPENWEB_NINJA_API_KEY` is configured, a `search_ninja`
+tool queries individual e-commerce sites (Amazon, Walmart, eBay, …) through
+the metered [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt)
+API.
+
 ## What it returns
 
 For each product card: title, current price (+ numeric value and ISO currency),
@@ -60,19 +65,23 @@ The server speaks MCP over **stdio** (the default and only transport for now).
       "command": "uvx",
       "args": ["shopping-search-mcp"],
       "env": {
-        "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=..."
+        "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=...",
+        "OPENWEB_NINJA_API_KEY": "ak_..."
       }
     }
   }
 }
 ```
 
+(The `OPENWEB_NINJA_API_KEY` is optional — see [search_ninja](#search_ninja);
+the tool only appears when the variable is set.)
+
 (For a local checkout use `"args": ["--from", "/path/to/shopping-search-mcp",
 "shopping-search-mcp"]` with `"command": "uvx"`.)
 
 ## Tool reference
 
-### `google_shopping_search`
+### `search`
 
 Search Google Shopping and return structured product results.
 
@@ -85,9 +94,35 @@ Search Google Shopping and return structured product results.
 | `source`        | string | `"auto"`| Engine strategy: `auto` (Google, Bing fallback), `google` (no fallback), `bing` (Bing only) |
 
 Returns a `ShoppingSearchResult`: `query`, `resolved_url`, `source`
-(`"google"` or `"bing"`), `product_count`, `estimated_total` (Google's "About
-N results" hint when present), `note` (diagnostics, e.g. when a Bing fallback
-happened), and `products` in page order.
+(`"google"`, `"bing"`, or `"ninja"`), `product_count`, `estimated_total`
+(Google's "About N results" hint when present), `note` (diagnostics, e.g. when
+a Bing fallback happened), and `products` in page order.
+
+### `search_ninja`
+
+Search a specific e-commerce site directly via the
+[OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt)
+Real-Time E-commerce Data API. The tool **only appears when
+`OPENWEB_NINJA_API_KEY` is set** in the server's environment.
+
+> **Metered API:** plans cap monthly requests (100/month on the developer
+> tier). Prefer `search` for general queries; use this for site-specific
+> searches and keep call volume low.
+
+| Parameter   | Type   | Default | Description                                          |
+| ----------- | ------ | ------- | ---------------------------------------------------- |
+| `platform`  | string | (req.)  | One of `amazon`, `walmart`, `target`, `ebay`, `aliexpress`, `costco`, `best-buy`, `wayfair`, `home-depot`, `lowes`, `google-shopping` |
+| `query`     | string | (req.)  | Product search terms                                 |
+| `limit`     | int    | `10`    | Max products to return (1–50)                        |
+| `hl`        | string | `"en"`  | Language (google-shopping, costco)                   |
+| `gl`        | string | `"us"`  | Marketplace/country (amazon, ebay, walmart, aliexpress, costco, google-shopping) |
+| `sort_by`   | string | `null`  | Platform-specific sort key, e.g. `best_match`, `lowest_price`, `top_rated` (values differ per platform; the API validates them) |
+| `min_price` / `max_price` | number | `null` | Price filters (not supported by every platform) |
+
+Returns the same `ShoppingSearchResult` shape with `source="ninja"`: direct
+product URLs on the queried site, seller/merchant names, ratings and review
+counts where the platform exposes them. Errors (bad key, quota exhausted,
+backend failures) surface as MCP tool errors mentioning the HTTP status.
 
 ## Bing Shopping fallback
 
@@ -197,7 +232,8 @@ src/shopping_search_mcp/
 ├── __main__.py      # python -m shopping_search_mcp
 ├── bing.py          # Bing Shopping fallback (fetch + aclick decode + parse)
 ├── cookies.py       # cookie input parsing + resolution (args/env/files)
-├── server.py        # MCPServer + google_shopping_search tool + main()
+├── openwebninja.py  # OpenWebNinja e-commerce API client (search_ninja)
+├── server.py        # MCPServer + search / search_ninja tools + main()
 └── shopping.py      # page fetch (httpx) + card parsing (lxml) + models + fallback
 tests/
 ├── fixtures/               # product cards captured from real results pages
@@ -206,7 +242,8 @@ tests/
 ├── test_merchant_variants.py  # label-format variants (Was/badges/returns/K-counts)
 ├── test_retry.py           # relevance-scored retry loop (offline, monkeypatched)
 ├── test_bing_parser.py     # Bing fixture parser + aclick decoding
-├── test_bing_fallback.py   # search_with_fallback engine routing (offline)
+├── test_bing_fallback.py   # search engine routing (offline)
+├── test_openwebninja.py    # OpenWebNinja client: params, normalization, errors (offline)
 └── test_live.py            # gated behind -m live
 ```
 

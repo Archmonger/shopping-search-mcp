@@ -1,0 +1,475 @@
+{
+ "amazon": {
+  "asin": "B0CTW8TXGH",
+  "product_title": "Tracfone | Motorola Moto g Play 2024 | Locked | 64GB | 5000mAh Battery | 50MP Quad Pixel Camera | 6.5-in. HD+ 90Hz Display | Sapphire Blue",
+  "product_price": "$39.88",
+  "product_original_price": null,
+  "currency": "USD",
+  "product_star_rating": "4.3",
+  "product_num_ratings": 856,
+  "product_url": "https://www.amazon.com/dp/B0CTW8TXGH",
+  "product_photo": "https://m.media-amazon.com/images/I/71fflP-3W4L._AC_UY654_FMwebp_QL65_.jpg",
+  "product_num_offers": 1,
+  "product_minimum_offer_price": "$39.88",
+  "is_best_seller": false,
+  "is_amazon_choice": true,
+  "is_prime": true,
+  "climate_pledge_friendly": false,
+  "sales_volume": "5K+ bought in past month",
+  "delivery": "FREE delivery Mon, Jun 9 Or fastest delivery Tomorrow, Jun 5 Arrives before Father's Day",
+  "has_variations": false,
+  "product_badge": "Overall Pick"
+ },
+ "walmart": {
+  "position": 1,
+  "product_id": "745Y6SRSVFSX",
+  "us_item_id": "19632201991",
+  "title": "AT&T iPhone 17e 256GB Black",
+  "description": "AT&T iPhone 17e 256GB Black",
+  "brand": null,
+  "price": 15.25,
+  "list_price": 649,
+  "currency": "USD",
+  "currency_symbol": "$",
+  "price_display": "$15.25/month",
+  "min_price": null,
+  "max_price": null,
+  "savings_amount": 100,
+  "price_per_unit_amount": null,
+  "price_per_unit_type": null,
+  "primary_offer": {
+   "offer_id": "A6E57415270439AD9A8A769A00CBB29B",
+   "offer_price": 15.25,
+   "min_price": null
+  },
+  "image": "https://i5.walmartimages.com/seo/example.jpeg",
+  "thumbnail": "https://i5.walmartimages.com/seo/example-thumb.jpeg",
+  "url": "https://www.walmart.com/ip/AT-T-iPhone-17e-256GB-Black/19632201991",
+  "rating": 4.5,
+  "review_count": 128,
+  "availability": "In stock",
+  "out_of_stock": false,
+  "preorder": false,
+  "seller": "Walmart.com",
+  "seller_id": "F55CDC31AB754BB68FE0B39041159D63",
+  "pickup": false,
+  "delivery_from_store": false,
+  "shipping": true,
+  "shipping_days": null,
+  "two_day_shipping": false,
+  "free_shipping": true,
+  "free_shipping_with_walmart_plus": true,
+  "sponsored": false,
+  "multiple_options_available": true,
+  "badge_flags": [],
+  "best_seller": false
+ },
+ "target": {
+  "tcin": "95017801",
+  "title": "Premium Over-Ear Folding Wireless Headphones - heyday\u2122 Black",
+  "brand": "Heyday",
+  "price": 24.99,
+  "list_price": 24.99,
+  "price_display": "$24.99",
+  "currency": "USD",
+  "price_type": "reg",
+  "discount_percent": null,
+  "rating": 4.29,
+  "rating_count": 107,
+  "image": "https://target.scene7.com/is/image/Target/GUEST_3f76cf18-a011-46f7-9e11-b8ca89f908ae",
+  "url": "https://www.target.com/p/premium-over-ear-folding-wireless-headphones-heyday-8482-black/-/A-95017801",
+  "type": "Headphones",
+  "badge": "7k+ bought in last month",
+  "dpci": "008-07-8091",
+  "parent_tcin": "1012017782"
+ },
+ "ebay": {
+  "item_id": "287062440001",
+  "title": "Apple iPhone 15 128GB Factory Unlocked AT&T T-Mobile Verizon Very Good Condition",
+  "url": "https://www.ebay.com/itm/287062440001",
+  "image": "https://i.ebayimg.com/thumbs/images/g/K~oAAOSw5UdnxSHa/s-l500.jpg",
+  "price": 400.49,
+  "currency": "USD",
+  "original_price": 599.99,
+  "discount": "33% off",
+  "condition": "Very Good - Refurbished",
+  "is_sponsored": true,
+  "shipping": "Free shipping",
+  "location": "United States",
+  "seller_name": "wireless-source",
+  "seller_feedback_percentage": 98.7,
+  "seller_feedback_count": 125432,
+  "seller_top_rated": true,
+  "watchers": null,
+  "items_sold": 1200,
+  "free_returns": true,
+  "rating": 4.5,
+  "review_count": 342,
+  "buying_format": "Buy It Now",
+  "time_left": null,
+  "bid_count": null,
+  "position": 1
+ },
+ "aliexpress": {
+  "product_id": "1005013139152310",
+  "us_product_id": "3256812952837558",
+  "product_title": "Extra Large Multi-Color Yoga Mat 6x4ft 6x2ft Double-Sized Extra Wide Exercise Pilates Mat with Alignment Lines 10mm 0.4in Thick Tear-Resistant Non-Slip Fitness Pad for Home Gym Workouts Camping",
+  "product_url": "https://www.aliexpress.com/item/1005013139152310.html",
+  "product_photo": "https://ae-pic-a1.aliexpress-media.com/kf/Se8cb2debbd7048d58d1a7309f95efbfca.jpg",
+  "product_price": 45.89,
+  "product_formatted_price": "US $45.89",
+  "product_original_price": 187.32,
+  "discount_percent": 75,
+  "currency": "USD",
+  "product_star_rating": null,
+  "sales_volume": "1 sold",
+  "sold_count": 1,
+  "store_name": null,
+  "ships_from": "US",
+  "is_choice": false,
+  "is_sponsored": false,
+  "category_id": "200001928"
+ },
+ "costco": {
+  "item_disponzeroinv": false,
+  "item_fsa_eligible": false,
+  "item_product_marketing_statement": "",
+  "item_location_pricing_salePrice": 37.99,
+  "item_as400_category": "ADA",
+  "item_image_swatchable": false,
+  "item_collateral_primaryimage": "https://bfasset.costco-static.com/U447IH35/as/8f4z73x5pfntbrpsrgn9jwcq/4000325380-847_black_2?auto=webp&amp;format=jpg&amp;width=350&amp;height=350&amp;fit=bounds&amp;canvas=350,350",
+  "item_product_price_in_cart_only": "1",
+  "item_pill_attributes": [
+   "Online_Only_attr_pill|Online Only"
+  ],
+  "item_short_description": "Nike Women's Fleece Hoodie, Gray, X-Large",
+  "item_product_comparable": true,
+  "item_product_short_description": "Nike Women's Fleece Hoodie",
+  "item_as400_department": "31",
+  "item_link_fee_eligible": "false",
+  "item_product_status_disponzeroinv": false,
+  "item_number": "1894847",
+  "item_product_marketingcontent_keywords": [
+   "1763688",
+   "summerbmas522"
+  ],
+  "EDD_CHUBSmallPack_attr": [
+   "0",
+   "0"
+  ],
+  "item_rating_value": [
+   "1 &amp; Up",
+   "2 &amp; Up",
+   "3 &amp; Up",
+   "4 &amp; Up"
+  ],
+  "item_product_image_swatchable": false,
+  "item_variableweight": false,
+  "item_product_name": "Nike Women's Fleece Hoodie",
+  "item_chdi_eligible": false,
+  "item_name": "Nike Women's Fleece Hoodie, Gray, X-Large",
+  "item_location_pricing_pricePerUnit_price": 37.99,
+  "Brand_attr": [
+   "Nike"
+  ],
+  "item_location_pricing_listPrice": 37.99,
+  "item_buyable": true,
+  "item_ratings": 4.263199806213379,
+  "Women_s_Size_attr": [
+   "X-Large"
+  ],
+  "item_eligible_for_review": "true",
+  "item_review_ratings": "4.263199806213379",
+  "item_product_review_eligible": true,
+  "image": "https://bfasset.costco-static.com/U447IH35/as/8f4z73x5pfntbrpsrgn9jwcq/4000325380-847_black_2?auto=webp&amp;format=jpg&amp;width=350&amp;height=350&amp;fit=bounds&amp;canvas=350,350",
+  "item_status_published": true,
+  "name": "Nike Women's Fleece Hoodie",
+  "item_manufacturing_skus": [
+   "737566906131"
+  ],
+  "item_product_marketing_features": [
+   "Limited Quantity Available/While Supplies Last; Drawstring Hood; Available Online Only"
+  ],
+  "Color_attr": [
+   "Gray"
+  ],
+  "item_program_eligibility": [
+   "SiteControlledInventory",
+   "Standard",
+   "ShipIt"
+  ],
+  "description": "Nike Women's Fleece Hoodie, Gray, X-Large",
+  "item_product_buyable": true,
+  "content_type": [
+   "product"
+  ],
+  "Online_Only_attr_pill": [
+   "Online Only"
+  ],
+  "item_comparable": true,
+  "item_product_status_published": true,
+  "IsaVariant_attr": [
+   "0"
+  ],
+  "item_searchable": true,
+  "categoryPath_ss": [
+   "/womens-clothing.html",
+   "/clothing.html",
+   "/womens-activewear.html"
+  ],
+  "group_id": "4000325380",
+  "Online_Only_attr": [
+   "Online Only"
+  ],
+  "item_member_only": true,
+  "item_classification_itemclass": "Standard",
+  "item_product_primary_image": "https://bfasset.costco-static.com/U447IH35/as/8f4z73x5pfntbrpsrgn9jwcq/4000325380-847_black_2?auto=webp&amp;format=jpg&amp;width=350&amp;height=350&amp;fit=bounds&amp;canvas=350,350",
+  "id": "1894847!item.en-US",
+  "item_startDate": "2025-03-17T00:00:00Z",
+  "item_product_status_backorderflag": 0,
+  "item_product_status_backorderqty": 0,
+  "item_review_count": 0,
+  "item_rating_average_value": 0,
+  "item_backorderqty": 0,
+  "item_backorderflag": 0,
+  "item_product_review_count": 19,
+  "isFutureDate": false,
+  "deliveryStatus": "in stock",
+  "item_location_availability": "in stock",
+  "item_location_stockStatus": "in stock",
+  "item_location_itemNumber": "1894847",
+  "item_location_locationNumber": "758-wm",
+  "item_location_fulfillment_restrictions_minQty": "1",
+  "item_location_fulfillment_restrictions_maxQty": "10",
+  "item_location_currencyCode": "USD",
+  "hasSingleSku": true,
+  "minSalePrice": 37.99,
+  "maxSalePrice": 37.99,
+  "isItemInStock": true,
+  "images": [
+   {
+    "item_collateral_primaryimage": "https://bfasset.costco-static.com/U447IH35/as/8f4z73x5pfntbrpsrgn9jwcq/4000325380-847_black_2?auto=webp&amp;format=jpg&amp;width=350&amp;height=350&amp;fit=bounds&amp;canvas=350,350"
+   }
+  ]
+ },
+ "best-buy": {
+  "product_id": "6668412",
+  "title": "Lenovo - IdeaPad Slim 3i 15.6\" Full HD Laptop - Intel Processor N150 (2024)- 8GB Memory 128GB Storage",
+  "brand": "Lenovo",
+  "price": 329.99,
+  "list_price": 399.99,
+  "rating": 4.6,
+  "review_count": 694,
+  "image": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/3200e090-612e-4446-83fc-eb2be0732fe3.jpg",
+  "url": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3i-15-6-full-hd-laptop-intel-processor-n150-2024-8gb-memory-128gb-storage-arctic-grey/JJGH3R7P6C/sku/6668412",
+  "condition": "New",
+  "model": "83L7002FUS",
+  "upc": "199273053452",
+  "bsin": "JJGH3R7P6C"
+ },
+ "wayfair": {
+  "sku": "W110457689",
+  "name": "Arale 86'' Wide Comfy Cloud Couch Sectional Loveseat Sofa with Ottoman",
+  "brand": "Ebern Designs",
+  "url": "https://www.wayfair.com/furniture/pdp/ebern-designs-arale-86-wide-comfy-cloud-couch-sectional-loveseat-sofa-with-ottoman-w110457689.html",
+  "image_url": "https://assets.wfcdn.com/im/269803458/resize-h800-w800%5Ecompr-r85/",
+  "pricing": {
+   "current_price": 640,
+   "currency": "USD"
+  },
+  "rating": 4,
+  "review_count": 724,
+  "free_shipping": true,
+  "shipping_text": "FREE 2-Day Delivery",
+  "delivery_estimate": "Thu. Apr 9",
+  "in_stock": true,
+  "promo_text": null,
+  "flag": null,
+  "option_summary": "Fabric",
+  "color_option_count": 8
+ },
+ "lowes": {
+  "product_id": "5016412045",
+  "item_number": "6812916",
+  "model_no": "CMCD714D1",
+  "title": "CRAFTSMAN 20-volt 1/2-in Keyless Brushless Cordless Drill 1 -Batteries Included, and Charger Included",
+  "brand": "CRAFTSMAN",
+  "url": "https://www.lowes.com/pd/CRAFTSMAN-20-volt-Max-1-2-in-Keyless-Brushless-Cordless-Drill-1-Batteries-Included-Soft-Bag-Included/5016412045",
+  "thumbnail": "https://mobileimages.lowes.com/productimages/e3ff0df9-d3b3-4aa8-b235-d522455a814e/71575432.jpeg",
+  "images": [
+   "https://mobileimages.lowes.com/productimages/e3ff0df9-d3b3-4aa8-b235-d522455a814e/71575432.jpeg",
+   "https://mobileimages.lowes.com/productimages/4d5a072d-1e27-4a65-8a45-fcb4a5c95d7d/76073336.jpeg"
+  ],
+  "price": 129,
+  "price_max": null,
+  "was_price": null,
+  "discount_percent": null,
+  "price_type": "regular",
+  "currency": "USD",
+  "rating": 4.9,
+  "review_count": 96,
+  "in_stock": true,
+  "store_quantity": 7,
+  "pickup_available": true,
+  "shipping_available": true,
+  "is_sponsored": false,
+  "badges": [],
+  "highlights": []
+ },
+ "google-shopping": {
+  "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:",
+  "product_title": "Nike Men's Dunk Low Retro",
+  "product_attributes": {
+   "Size": "Size 3\u00bd, Size 4, Size 4\u00bd, Size 5, Size 5\u00bd, Size 6, Size 6\u00bd, Size 7, Size 7\u00bd, Size 8, Size 8\u00bd, Size 9, Size 9\u00bd, Size 10, Size 10\u00bd, Size 11, Size 11\u00bd, Size 12, Size 12\u00bd, Size 13, Size 13\u00bd, Size 14, Size 15, Size M, Size XL, Size 16, Size 17, Size 18",
+   "Brand": "Nike",
+   "Width": "Width Medium",
+   "Department": "Men's, Unisex",
+   "Material": "Faux Leather, Genuine Leather, Mesh, Rubber",
+   "Color": "White/White/Black, White/White/University Red, White/White/Midnight Navy, White/White/Light Smoke Grey, Pale Ivory/Cargo Khaki, Pale Ivory/Pale Ivory/Wheat, Pale Ivory/Glacier Blue",
+   "Closure Style": "Lace-up",
+   "Style": "Casual",
+   "Embellishment Style": "Perforated",
+   "Support Type": "Cushioning",
+   "Outsole Material": "Rubber Outsole"
+  },
+  "product_rating": 4.5,
+  "product_page_url": "https://www.google.com/search?ibp=oshop&q=Nike%20shoes&prds=catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,pvo:3,isp:true,query:Nike%20shoes,gl:0,mid:576462815432560445,pvt:hg&gl=us&hl=en",
+  "product_num_reviews": 10083,
+  "product_num_offers": 3623,
+  "typical_price_range": null,
+  "current_product_variant_properties": {
+   "Size": "Any Size",
+   "Color": "Any Color"
+  },
+  "product_variants": {
+   "Size": [
+    {
+     "name": "5\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FEK7-RQ"
+    },
+    {
+     "name": "6",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FEK_-RQ"
+    },
+    {
+     "name": "6\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELD-RQ"
+    },
+    {
+     "name": "7",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELH-RQ"
+    },
+    {
+     "name": "7\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELL-RQ"
+    },
+    {
+     "name": "8",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELP-RQ"
+    },
+    {
+     "name": "8\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELT-RQ"
+    },
+    {
+     "name": "9",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELX-RQ"
+    },
+    {
+     "name": "9\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELb-RQ"
+    },
+    {
+     "name": "10",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELf-RQ"
+    },
+    {
+     "name": "10\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELj-RQ"
+    },
+    {
+     "name": "11",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELn-RQ"
+    },
+    {
+     "name": "11\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELr-RQ"
+    },
+    {
+     "name": "12",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELv-RQ"
+    },
+    {
+     "name": "12\u00bd",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FELz-RQ"
+    },
+    {
+     "name": "13",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FEL3-RQ"
+    },
+    {
+     "name": "14",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FEL_-RQ"
+    },
+    {
+     "name": "15",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EggIpP5FEMH-RQ"
+    }
+   ],
+   "Color": [
+    {
+     "name": "White/White/Black",
+     "thumbnail": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQNEMduT3mBU8NjK_ycEKGC_MEsuuerCLn87ztNHqzS5UHld-9vpXi7yFenY3gJHvZboaWLIrCFrSJz0yKIEzLrxKiNiOh9YMg3veOp4zYWbyOOW1QdUxlbtWc",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARCW0NrhAw"
+    },
+    {
+     "name": "White/White/University Red",
+     "thumbnail": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSIi669UWtwqan1IdltMLDUgk_MO5F8jYmbQZnKBHW1Yk91jJFekIJWU9sBxNal8zeAh8GZPQV7-wGhbgcw0_CA8Mv4KCNK1UtC-8q4UFkfatqH9u5usbPeBg",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARD0nIbiAw"
+    },
+    {
+     "name": "White/White/Midnight Navy",
+     "thumbnail": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRMM28nciPp9sjpfe8dnsVhSqe4wN9m0gi64VkYLC66MnoI4LN9QR4K5Nu-HpZ8h7kk6GF8YXyl0Sx4vRagyg2QPuLY1j5hvBWHN3Q6HmM0SKCxJ577XdrDX50",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARDBrZ7jAw"
+    },
+    {
+     "name": "White/White/Light Smoke Grey",
+     "thumbnail": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQd6BV1fqPOlni7excq5-YPoW0lTIuIlM5vYRAtDEDn28Uw6KUNabBg8xDrC6Gb-IOXgmfyxxmq33GzRB1oAIInz3RXrCgEy0SwIh7eB445VGINroTx_63ZvCY",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARDInbbkAw"
+    },
+    {
+     "name": "Pale Ivory/Cargo Khaki",
+     "thumbnail": "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSJEs8tEhk7G8ad-tfW2Q9XHrrMwClCv34Rl3SlgB4b9luRTgD6hDINsq4mQ9CzYwy0JobJsz8AKP8_D4RWjhiJOA-TVTRcqWoLQ0hAA184Dcmm0vp02haFTEA",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARCb_qutBQ"
+    },
+    {
+     "name": "Pale Ivory/Pale Ivory/Wheat",
+     "thumbnail": "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS7jiQo-hDeKxYtIDP1pP_FnHMA5Y3h_Yb06NhBIqoXtY16oRzidqpK6ejtFLN6Zgbbutc_x8AjnH3wcD_IMP6Xih1fljYtXPAZEjH8OH_FO5mNDjak68CrOw",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARC47JGuBQ"
+    },
+    {
+     "name": "Pale Ivory/Glacier Blue",
+     "thumbnail": "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSZTk3Q-wcIZQ8ShR66-D1vo5wWs1ZN8-KHMiwQeDUlLcKO3-vmNvdSbie_bHn0QNE-YlJqs8nZpJk_l_T4fH2XQOLYEnbHFonRUzJWpS-1z6pBEXCEgjkOnSM",
+     "product_id": "catalogid:15554707778408471208,gpcid:6219277726645206819,headlineOfferDocid:8835386203856143595,rds:PC_6219277726645206819|PROD_PC_6219277726645206819,imageDocid:10494094431474685900,mid:576462815432560445,pvt:hg,pvf:EgsIktH5ARC006WuBQ"
+    }
+   ]
+  },
+  "offer": {
+   "offer_id": "8835386203856143595",
+   "offer_title": "Nike Men's Dunk Low Retro Shoes in White, Size: 10 | DD1391-100",
+   "offer_page_url": "https://www.nike.com/t/dunk-low-retro-mens-shoes-5FQWGR/DD1391-100?nikemt=true&srsltid=AfmBOoqW0ZKC2Zeqwn1njn4FImfc3iCg6drE9lJC_f4JNOWlDQMr6yvDi8I&gQT=1",
+   "price": "$115.00",
+   "shipping": "Free delivery Apr 1\u2009\u2013\u20093",
+   "offer_badge": "Most popular",
+   "on_sale": false,
+   "original_price": null,
+   "product_condition": "NEW",
+   "store_name": "Nike",
+   "store_rating": "4.6/5",
+   "store_review_count": 1948,
+   "store_reviews_page_url": "https://www.google.com/shopping/ratings/account/metrics?q=nike.com&c=US&v=19",
+   "store_favicon": "https://encrypted-tbn2.gstatic.com/faviconV2?url=https://www.nike.com&client=SHOPPING&size=32&type=FAVICON&fallback_opts=TYPE,SIZE,URL",
+   "payment_methods": "PayPal, Google Pay, Klarna accepted"
+  }
+ }
+}
