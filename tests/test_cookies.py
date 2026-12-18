@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from google_shopping_mcp import cookies
-from google_shopping_mcp.cookies import CookieError, configure, parse_cookie_input
+from shopping_search_mcp import cookies
+from shopping_search_mcp.cookies import CookieError, configure, parse_cookie_input
 
 
 @pytest.fixture(autouse=True)

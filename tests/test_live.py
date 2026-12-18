@@ -11,8 +11,8 @@ import asyncio
 
 import pytest
 
-from google_shopping_mcp.cookies import current_header
-from google_shopping_mcp.shopping import search_shopping
+from shopping_search_mcp.cookies import current_header
+from shopping_search_mcp.shopping import search_shopping
 
 pytestmark = pytest.mark.live
 

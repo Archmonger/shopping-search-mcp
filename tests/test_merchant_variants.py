@@ -9,7 +9,7 @@ returns notes, and K-suffix review counts.
 
 import pytest
 
-from google_shopping_mcp.shopping import parse_search_page
+from shopping_search_mcp.shopping import parse_search_page
 
 # Combined-label formats captured verbatim from live pages:
 CASES = [

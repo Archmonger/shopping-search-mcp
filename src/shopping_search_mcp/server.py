@@ -14,7 +14,7 @@ from .shopping import ShoppingSearchResult, search_shopping
 MAX_RESULTS = 40  # the results page carries ~40 product cards
 
 server = MCPServer(
-    name="google-shopping",
+    name="shopping-search",
     version=__version__,
     instructions=(
         "Search Google Shopping and return structured product results "
@@ -66,7 +66,7 @@ async def google_shopping_search(
 def main(argv: list[str] | None = None) -> None:
     """Console-script entry point: configure cookies, then run the stdio server."""
     parser = argparse.ArgumentParser(
-        prog="google-shopping-mcp",
+        prog="shopping-search-mcp",
         description=(
             "MCP server providing a Google Shopping search tool over stdio. "
             "Google gates the results page behind cookies; pass a Cookie "

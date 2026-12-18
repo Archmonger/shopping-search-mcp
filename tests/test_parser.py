@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from google_shopping_mcp.shopping import (
+from shopping_search_mcp.shopping import (
     BlockedError,
     parse_search_page,
 )

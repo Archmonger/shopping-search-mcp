@@ -8,8 +8,8 @@ import asyncio
 
 import pytest
 
-from google_shopping_mcp import shopping as shopping_mod
-from google_shopping_mcp.shopping import BlockedError, search_shopping
+from shopping_search_mcp import shopping as shopping_mod
+from shopping_search_mcp.shopping import BlockedError, search_shopping
 
 _GOOD_CARDS = "".join(
     f'<div data-cid="{i}" data-pid="p{i}">'

@@ -1,4 +1,4 @@
-# google-shopping-mcp
+# shopping-search-mcp
 
 An [MCP](https://modelcontextprotocol.io) server that gives your AI assistant a
 **Google Shopping search** tool. There is no official free API for Google
@@ -22,23 +22,23 @@ anywhere `uvx` runs:
 
 ```bash
 # from a checkout
-uvx --from /path/to/google-shopping-mcp google-shopping-mcp
+uvx --from /path/to/shopping-search-mcp shopping-search-mcp
 
 # once published to PyPI
-uvx google-shopping-mcp
+uvx shopping-search-mcp
 ```
 
 Or install it as a persistent tool:
 
 ```bash
-uv tool install google-shopping-mcp
+uv tool install shopping-search-mcp
 ```
 
 Or run from a checkout without installing:
 
 ```bash
 uv sync
-uv run google-shopping-mcp
+uv run shopping-search-mcp
 ```
 
 The server speaks MCP over **stdio** (the default and only transport for now).
@@ -48,9 +48,9 @@ The server speaks MCP over **stdio** (the default and only transport for now).
 ```json
 {
   "mcpServers": {
-    "google-shopping": {
+    "shopping-search": {
       "command": "uvx",
-      "args": ["google-shopping-mcp"],
+      "args": ["shopping-search-mcp"],
       "env": {
         "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=..."
       }
@@ -59,8 +59,8 @@ The server speaks MCP over **stdio** (the default and only transport for now).
 }
 ```
 
-(For a local checkout use `"args": ["--from", "/path/to/google-shopping-mcp",
-"google-shopping-mcp"]` with `"command": "uvx"`.)
+(For a local checkout use `"args": ["--from", "/path/to/shopping-search-mcp",
+"shopping-search-mcp"]` with `"command": "uvx"`.)
 
 ## Tool reference
 
@@ -166,9 +166,9 @@ uv run pytest -m live   # live end-to-end tests against real Google
 Layout:
 
 ```
-src/google_shopping_mcp/
+src/shopping_search_mcp/
 ├── __init__.py
-├── __main__.py      # python -m google_shopping_mcp
+├── __main__.py      # python -m shopping_search_mcp
 ├── cookies.py       # cookie input parsing + resolution (args/env/files)
 ├── server.py        # MCPServer + google_shopping_search tool + main()
 └── shopping.py      # page fetch (httpx) + card parsing (lxml) + models

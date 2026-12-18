@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "google-shopping-mcp"
+name = "shopping-search-mcp"
 version = "0.1.0"
 description = "MCP server exposing a Google Shopping search tool by scraping the public google.com/search (udm=28) results page"
 readme = "README.md"
@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.scripts]
-google-shopping-mcp = "google_shopping_mcp.server:main"
+shopping-search-mcp = "shopping_search_mcp.server:main"
 
 [dependency-groups]
 dev = [
@@ -34,7 +34,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/google_shopping_mcp"]
+packages = ["src/shopping_search_mcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
