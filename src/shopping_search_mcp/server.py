@@ -1,8 +1,9 @@
 """MCP server exposing shopping search tools over stdio.
 
-Primary engine is Google Shopping; when Google bot-checks the client the
-search transparently falls back to Bing Shopping and then DuckDuckGo
-Shopping (see ``shopping.py``, ``bing.py`` and ``duckduckgo.py``). When
+The ``search`` tool queries Google, Bing and DuckDuckGo Shopping in the
+priority order configured via ``ENGINE_PRIORITY`` (default: Bing ->
+Google -> DuckDuckGo; see ``shopping.py``, ``bing.py`` and
+``duckduckgo.py``). When
 ``OPENWEB_NINJA_API_KEY`` is configured, an additional
 ``search_ninja`` tool queries individual e-commerce sites through the
 OpenWebNinja API (see ``openwebninja.py``). When ``SERP_API_KEY`` is
@@ -29,37 +30,47 @@ from .serpapi import API_KEY_ENV as SERP_API_KEY_ENV
 from .serpapi import SerpPlatform
 from .serpapi import SerpApiError
 from .serpapi import search_serp as _search_serp
+from .shopping import DEFAULT_ENGINE_PRIORITY
 from .shopping import ShoppingSearchResult
 from .shopping import search as _search
 
 MAX_RESULTS = 40  # the results page carries ~40 product cards
 
-# Environment variable configuring the default engine for `search`.
-# Valid values: auto (Google -> Bing -> DuckDuckGo), google, bing,
-# duckduckgo.
-DEFAULT_SEARCH_ENV = "DEFAULT_SEARCH"
-_VALID_SEARCH_SOURCES = ("auto", "google", "bing", "duckduckgo")
+# Environment variable configuring which engines `search` may use and in
+# which order it tries them: a comma-separated list of engine names, e.g.
+# "bing, google, duckduckgo". Unset/empty falls back to
+# DEFAULT_ENGINE_PRIORITY.
+ENGINE_PRIORITY_ENV = "ENGINE_PRIORITY"
+_SUPPORTED_ENGINES = ("google", "bing", "duckduckgo")
 
 
-def _default_search_source() -> Literal["auto", "google", "bing", "duckduckgo"]:
-    """Resolve the default ``source`` for the search tool from the env.
+def _engine_priority() -> tuple[str, ...]:
+    """Resolve the enabled-engine priority order from the env.
 
-    Returns ``"auto"`` when DEFAULT_SEARCH is unset or empty. An invalid
-    value fails fast at startup so a misconfiguration surfaces as a clear
-    error instead of silently searching the wrong engine.
+    ``ENGINE_PRIORITY`` is a comma-separated list of the supported engines
+    (``google``, ``bing``, ``duckduckgo``); entries are case-insensitive
+    and duplicates are dropped (first occurrence wins). Unset or empty
+    falls back to ``DEFAULT_ENGINE_PRIORITY``. An unsupported or empty
+    entry fails fast at startup so a misconfiguration surfaces as a clear
+    error instead of silently searching in a different order.
     """
-    raw = os.environ.get(DEFAULT_SEARCH_ENV, "").strip().lower()
+    raw = os.environ.get(ENGINE_PRIORITY_ENV, "").strip()
     if not raw:
-        return "auto"
-    if raw in _VALID_SEARCH_SOURCES:
-        return raw  # type: ignore[return-value]
-    raise ValueError(
-        f"{DEFAULT_SEARCH_ENV} must be one of "
-        f"{', '.join(_VALID_SEARCH_SOURCES)} (got {raw!r})"
-    )
+        return DEFAULT_ENGINE_PRIORITY
+    tokens = [token.strip().lower() for token in raw.split(",")]
+    invalid = [token for token in tokens if token not in _SUPPORTED_ENGINES]
+    if invalid:
+        raise ValueError(
+            f"{ENGINE_PRIORITY_ENV} must be a comma-separated list of the "
+            f"supported engines ({', '.join(_SUPPORTED_ENGINES)}); got "
+            f"{raw!r} with unsupported "
+            f"{'entry' if len(invalid) == 1 else 'entries'}: "
+            f"{', '.join(repr(token) for token in invalid)}"
+        )
+    return tuple(dict.fromkeys(tokens))
 
 
-_DEFAULT_SEARCH_SOURCE = _default_search_source()
+_ENGINE_PRIORITY = _engine_priority()
 
 server = MCPServer(
     name="shopping-search",
@@ -71,11 +82,12 @@ server = MCPServer(
         "there is no official free API for it. Depending on the IP the "
         "server runs from, Google cookies may be required — see the "
         "server README (GOOGLE_COOKIES / GOOGLE_COOKIES_FILE / --cookies). "
-        "The default engine is configurable with the DEFAULT_SEARCH "
-        "environment variable (auto, google, bing, or duckduckgo); by "
-        "default Google is tried first with an automatic fallback to Bing "
-        "Shopping and then DuckDuckGo Shopping when they are unavailable "
-        "(set source='google' per call to disable the fallback)."
+        "The enabled engines and their priority order are configurable "
+        "with the ENGINE_PRIORITY environment variable (a comma-separated "
+        "list, e.g. 'bing, google, duckduckgo'); by default Bing is tried "
+        "first, then Google, then DuckDuckGo, falling back to the next "
+        "engine when one is unavailable (set source='google' per call to "
+        "query one engine without fallback)."
         " search_ninja is also available when OPENWEB_NINJA_API_KEY is "
         "set, querying individual e-commerce sites (amazon, walmart, "
         "ebay, ...) via a metered third-party API. search_serp is also "
@@ -91,7 +103,7 @@ async def search(
     hl: str = "en",
     gl: str = "us",
     max_results: int = MAX_RESULTS,
-    source: Literal["auto", "google", "bing", "duckduckgo"] = _DEFAULT_SEARCH_SOURCE,
+    source: Literal["auto", "google", "bing", "duckduckgo"] = "auto",
 ) -> ShoppingSearchResult:
     """Search Google Shopping for a product query and return structured results.
 
@@ -101,13 +113,13 @@ async def search(
         gl: Country code controlling prices/availability (default "us").
         max_results: Maximum number of products to return (1-40; the
             results page contains up to ~40 products).
-        source: Engine strategy; defaults to the DEFAULT_SEARCH environment
-            variable ("auto" when unset). "auto" tries Google first and
-            falls back to Bing Shopping if Google is bot-checking the
-            client, then to DuckDuckGo Shopping if Bing also fails;
-            "google" queries Google only (raises on block); "bing" queries
-            Bing Shopping only; "duckduckgo" queries DuckDuckGo Shopping
-            only (cookieless JSON data API).
+        source: Engine strategy. "auto" (default) walks the engines
+            enabled via the ENGINE_PRIORITY environment variable in that
+            priority order (default: Bing -> Google -> DuckDuckGo),
+            falling back to the next engine when one is unavailable;
+            "google", "bing" or "duckduckgo" query that single engine
+            without fallback — the engine must be enabled by
+            ENGINE_PRIORITY.
 
     Returns:
         ShoppingSearchResult with products in page order, including title,
@@ -122,11 +134,22 @@ async def search(
         raise ValueError("query must not be empty")
     max_results = max(1, min(int(max_results), MAX_RESULTS))
 
+    if source != "auto" and source not in _ENGINE_PRIORITY:
+        raise ToolError(
+            f"engine '{source}' is not enabled by {ENGINE_PRIORITY_ENV} "
+            f"(current priority: {', '.join(_ENGINE_PRIORITY)})"
+        )
+
     # _search retries Google's probabilistic junk-grid /
-    # bot-check responses, then falls back to Bing Shopping and finally
-    # DuckDuckGo Shopping when needed.
+    # bot-check responses, then walks the enabled-engine priority chain
+    # (ENGINE_PRIORITY) until one engine answers.
     result = await _search(
-        query, hl=hl, gl=gl, cookie_header=current_header(), source=source
+        query,
+        hl=hl,
+        gl=gl,
+        cookie_header=current_header(),
+        source=source,
+        engine_priority=_ENGINE_PRIORITY,
     )
     if max_results < len(result.products):
         result.products = result.products[:max_results]

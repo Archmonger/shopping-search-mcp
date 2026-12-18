@@ -97,7 +97,7 @@ def test_live_ddg_search_returns_products():
 
 def test_live_auto_chain_returns_results():
     """source='auto' must return products through whatever provider in the
-    Google -> Bing -> DuckDuckGo chain answers first."""
+    priority chain (default bing -> google -> duckduckgo) answers first."""
     from shopping_search_mcp.shopping import search
 
     result = asyncio.run(search("dgx spark"))

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Iterable
 from typing import Literal
 from urllib.parse import quote_plus
 
@@ -38,14 +39,15 @@ from lxml import html as lxml_html
 from pydantic import BaseModel, Field
 
 __all__ = [
-    "GoogleShoppingError",
+    "DEFAULT_ENGINE_PRIORITY",
     "BlockedError",
+    "GoogleShoppingError",
     "Product",
     "ShoppingSearchResult",
     "fetch_search_html",
     "parse_search_page",
-    "search_shopping",
     "search",
+    "search_shopping",
 ]
 
 SEARCH_URL = "https://www.google.com/search"
@@ -675,6 +677,17 @@ async def search_shopping(
     return result
 
 
+# Engine display names used in fallback notes, and the default priority
+# order tried when ``source="auto"`` and no explicit ``engine_priority``
+# is given. Bing leads: it is cookieless and rarely bot-checks.
+_ENGINE_DISPLAY_NAMES: dict[str, str] = {
+    "google": "Google Shopping",
+    "bing": "Bing Shopping",
+    "duckduckgo": "DuckDuckGo Shopping",
+}
+DEFAULT_ENGINE_PRIORITY: tuple[str, ...] = ("bing", "google", "duckduckgo")
+
+
 async def search(
     query: str,
     *,
@@ -683,59 +696,74 @@ async def search(
     cookie_header: str | None = None,
     source: Literal["auto", "google", "bing", "duckduckgo"] = "auto",
     timeout: float = DEFAULT_TIMEOUT,
+    engine_priority: Iterable[str] | None = None,
 ) -> ShoppingSearchResult:
-    """Search Google Shopping, with Bing and DuckDuckGo as fallbacks.
+    """Search the shopping engines, honouring ``source`` and ``engine_priority``.
 
     ``source`` selects the engine strategy:
 
-    * ``"auto"`` (default): try Google first; if every Google attempt is
-      bot-checked, fall back to Bing Shopping and finally to DuckDuckGo
-      Shopping, noting the fallback chain in ``result.note``.
-    * ``"google"``: Google only — re-raises on block, never falls back.
-    * ``"bing"``: Bing Shopping only.
-    * ``"duckduckgo"``: DuckDuckGo Shopping only (cookieless JSON data API;
-      cookies are irrelevant for this provider).
+    * ``"auto"`` (default): try the engines in ``engine_priority`` order
+      (default ``DEFAULT_ENGINE_PRIORITY``: Bing -> Google ->
+      DuckDuckGo); the first engine that answers wins, and ``result.note``
+      records the engines that failed on the way.
+    * ``"google"`` / ``"bing"`` / ``"duckduckgo"``: query that engine only —
+      errors propagate, no fallback is attempted (``engine_priority`` is
+      ignored).
+
+    ``engine_priority`` reorders or restricts the ``"auto"`` chain, e.g.
+    ``("google", "bing", "duckduckgo")`` or ``("duckduckgo", "bing")``; an
+    empty value falls back to ``DEFAULT_ENGINE_PRIORITY``. If every engine
+    in the chain fails, the LAST engine's error is re-raised.
 
     The Bing and DuckDuckGo imports are lazy to avoid a circular import
     (those modules reuse the models and helpers defined here).
     """
     from . import bing, duckduckgo  # lazy: avoids circular imports
 
-    if source == "duckduckgo":
-        return await duckduckgo.search_ddg(
+    providers = {
+        "google": lambda: search_shopping(
+            query, hl=hl, gl=gl, cookie_header=cookie_header, timeout=timeout
+        ),
+        "bing": lambda: bing.search_bing(query, hl=hl, gl=gl, timeout=timeout),
+        "duckduckgo": lambda: duckduckgo.search_ddg(
             query, hl=hl, gl=gl, timeout=timeout
-        )
+        ),
+    }
 
-    google_error: GoogleShoppingError | None = None
-    if source in ("auto", "google"):
-        try:
-            return await search_shopping(
-                query, hl=hl, gl=gl, cookie_header=cookie_header, timeout=timeout
+    if source in providers:
+        order: tuple[str, ...] = (source,)
+    else:
+        order = (
+            tuple(engine_priority) if engine_priority else DEFAULT_ENGINE_PRIORITY
+        )
+        unknown = sorted({engine for engine in order if engine not in providers})
+        if unknown:
+            raise ValueError(
+                "unsupported engine(s) in engine_priority: "
+                f"{', '.join(unknown)} (supported: {', '.join(providers)})"
             )
+
+    failures: list[str] = []
+    last_error: GoogleShoppingError | None = None
+    for engine in order:
+        try:
+            result = await providers[engine]()
         except GoogleShoppingError as exc:
-            google_error = exc
-            if source == "google":
-                raise
+            failures.append(
+                f"{_ENGINE_DISPLAY_NAMES[engine]} failed ({type(exc).__name__})"
+            )
+            last_error = exc
+            continue
+        if failures:
+            fallback_note = (
+                f"Fell back to {_ENGINE_DISPLAY_NAMES[engine]}: "
+                f"{'; '.join(failures)}."
+            )
+            result.note = (
+                f"{result.note} {fallback_note}".strip() if result.note else fallback_note
+            )
+        return result
 
-    try:
-        result = await bing.search_bing(query, hl=hl, gl=gl, timeout=timeout)
-    except GoogleShoppingError as bing_error:
-        if source == "bing":
-            raise
-        # "auto": DuckDuckGo is the last resort.
-        ddg_result = await duckduckgo.search_ddg(
-            query, hl=hl, gl=gl, timeout=timeout
-        )
-        ddg_result.note = (
-            "Fell back to DuckDuckGo Shopping: Google failed "
-            f"({type(google_error).__name__ if google_error else 'n/a'}) "
-            f"and Bing failed ({type(bing_error).__name__})."
-        )
-        return ddg_result
-
-    if google_error is not None:
-        result.note = (
-            "Fell back to Bing Shopping: the Google Shopping request failed "
-            f"({type(google_error).__name__})."
-        )
-    return result
+    # Every engine in the chain failed: propagate the last engine's error.
+    assert last_error is not None  # order is never empty
+    raise last_error

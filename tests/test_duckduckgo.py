@@ -235,7 +235,9 @@ def test_search_auto_google_success_skips_fallbacks(monkeypatch):
     monkeypatch.setattr(bing, "search_bing", never_bing)
     monkeypatch.setattr(duckduckgo, "search_ddg", never_ddg)
 
-    result = asyncio.run(search("q"))
+    result = asyncio.run(
+        search("q", engine_priority=("google", "bing", "duckduckgo"))
+    )
     assert result.source == "google"
     assert result.note is None
 
@@ -258,7 +260,9 @@ def test_search_auto_google_fail_bing_success(monkeypatch):
     monkeypatch.setattr(bing, "search_bing", fake_bing)
     monkeypatch.setattr(duckduckgo, "search_ddg", never_ddg)
 
-    result = asyncio.run(search("q"))
+    result = asyncio.run(
+        search("q", engine_priority=("google", "bing", "duckduckgo"))
+    )
     assert result.source == "bing"
     assert "Bing Shopping" in result.note
     assert "BlockedError" in result.note
@@ -282,7 +286,9 @@ def test_search_auto_all_fail_falls_to_ddg(monkeypatch):
     monkeypatch.setattr(bing, "search_bing", failing_bing)
     monkeypatch.setattr(duckduckgo, "search_ddg", fake_ddg)
 
-    result = asyncio.run(search("q"))
+    result = asyncio.run(
+        search("q", engine_priority=("google", "bing", "duckduckgo"))
+    )
     assert result.source == "duckduckgo"
     assert "DuckDuckGo Shopping" in result.note
     assert "BlockedError" in result.note
@@ -308,7 +314,9 @@ def test_search_auto_all_fail_propagates_ddg_error(monkeypatch):
     monkeypatch.setattr(duckduckgo, "search_ddg", failing_ddg)
 
     with pytest.raises(DuckDuckGoShoppingError, match="ddg challenge"):
-        asyncio.run(search("q"))
+        asyncio.run(
+            search("q", engine_priority=("google", "bing", "duckduckgo"))
+        )
 
 
 def test_search_bing_only_raises_on_bing_failure(monkeypatch):

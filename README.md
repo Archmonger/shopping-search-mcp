@@ -5,18 +5,19 @@ assistant **shopping search**. There is no official free API for Google
 Shopping, so the primary engine fetches the public Shopping results page
 (`https://www.google.com/search?q=...&udm=28`) and parses the server-rendered
 product cards into structured data. Google bot-checks automated clients often
-— especially from datacenter IPs — so the server ships with an automatic
-fallback chain plus two optional third-party API engines:
+— especially from datacenter IPs — so the server ships with a multi-engine
+priority chain (Bing → Google → DuckDuckGo by default, configurable) plus two
+optional third-party API engines:
 
 | Tool | Engine | Requires |
 | ---- | ------ | -------- |
-| `search` | Google Shopping → Bing Shopping → DuckDuckGo Shopping (automatic fallback) | optional Google cookies (see [Google cookies](#google-cookies-important)) |
+| `search` | Google / Bing / DuckDuckGo Shopping in `ENGINE_PRIORITY` order (default: Bing → Google → DuckDuckGo, automatic fallback) | optional Google cookies (see [Google cookies](#google-cookies-important)) |
 | `search_ninja` | individual e-commerce sites via the metered [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) API (Amazon, Walmart, eBay, …) | `OPENWEB_NINJA_API_KEY` |
 | `search_serp` | individual e-commerce sites via the metered [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) e-commerce engines (16 platforms, including Google Shopping) | `SERP_API_KEY` |
 
-The default engine for `search` is configurable with the `DEFAULT_SEARCH`
-environment variable, and the `source` field on every result tells you which
-engine answered.
+Which engines `search` may use, and in which order it tries them, is
+configurable with the `ENGINE_PRIORITY` environment variable, and the
+`source` field on every result tells you which engine answered.
 
 ## What it returns
 
@@ -76,7 +77,7 @@ The server speaks MCP over **stdio** (the default and only transport for now).
       "args": ["shopping-search-mcp"],
       "env": {
         "GOOGLE_COOKIES": "NID=...; AEC=...; DV=...; SIDCC=...; SEARCH_SAMESITE=...",
-        "DEFAULT_SEARCH": "auto",
+        "ENGINE_PRIORITY": "bing, google, duckduckgo",
         "OPENWEB_NINJA_API_KEY": "ak_...",
         "SERP_API_KEY": "..."
       }
@@ -94,7 +95,7 @@ For a local checkout use `"command": "uvx"` with
 | -------- | -------- | ------ |
 | `GOOGLE_COOKIES` | no | Cookie header (raw `Cookie:` value or JSON object) for Google — see [Google cookies](#google-cookies-important) |
 | `GOOGLE_COOKIES_FILE` | no | Same, read from a file; lower precedence than `GOOGLE_COOKIES` |
-| `DEFAULT_SEARCH` | no | Default engine for `search`: `auto` (default), `google`, `bing`, or `duckduckgo`; invalid values fail fast at startup |
+| `ENGINE_PRIORITY` | no | Comma-separated list of the engines `search` may use, in priority order (e.g. `bing, google, duckduckgo`); default `bing, google, duckduckgo`; unsupported or empty entries fail fast at startup |
 | `OPENWEB_NINJA_API_KEY` | for `search_ninja` | Enables the `search_ninja` tool (metered OpenWebNinja API) |
 | `SERP_API_KEY` | for `search_serp` | Enables the `search_serp` tool (metered SerpApi) |
 
@@ -113,13 +114,15 @@ Search the shopping engines and return structured product results.
 | `hl`            | string | `"en"`  | Interface language code (Google UI; Bing `setlang`) |
 | `gl`            | string | `"us"`  | Country code controlling prices/availability       |
 | `max_results`   | int    | `40`    | Cap on returned products, clamped to 1–40          |
-| `source`        | string | `DEFAULT_SEARCH` or `"auto"` | Engine strategy: `auto` (Google → Bing → DuckDuckGo fallback chain), `google` (no fallback), `bing` (Bing only), `duckduckgo` (DuckDuckGo only) |
+| `source`        | string | `"auto"` | Engine strategy: `auto` (walks the `ENGINE_PRIORITY` chain), `google` / `bing` / `duckduckgo` (that engine only, no fallback — must be enabled by `ENGINE_PRIORITY`) |
 
-The default engine can be changed globally with the **`DEFAULT_SEARCH`**
-environment variable (`auto`, `google`, `bing`, or `duckduckgo`,
-case-insensitive; unset means `auto`). An invalid value fails fast at server
-startup with a clear error. A per-call `source` argument always overrides the
-configured default.
+The enabled engines and their priority order are configurable globally with
+the **`ENGINE_PRIORITY`** environment variable: a comma-separated list of
+`google`, `bing` and `duckduckgo` (case-insensitive; duplicates dropped;
+unset means `bing, google, duckduckgo`). Unsupported or empty entries fail
+fast at server startup with a clear error. A per-call `source` argument
+selects a single engine (no fallback), but only if that engine is enabled by
+`ENGINE_PRIORITY` — otherwise the call fails with a tool error.
 
 A per-call `cookie` is not accepted — Google cookies come from the CLI flags
 or environment (see [Google cookies](#google-cookies-important)).
@@ -181,7 +184,7 @@ backend failures) surface as MCP tool errors mentioning the HTTP status.
 
 ## Search engines
 
-### Google Shopping (primary)
+### Google Shopping
 
 The results page is scraped over plain HTTP with a browser-like header set
 (see [Result quality & rate limiting](#result-quality--rate-limiting) for the
@@ -190,11 +193,12 @@ anti-automation behaviors the server handles). Google gates the page behind
 datacenter IPs) it serves a JS-challenge shell instead of results. No Google
 account login is required; see [Google cookies](#google-cookies-important).
 
-### Bing Shopping (fallback)
+### Bing Shopping (default engine)
 
-Bing Shopping (`bing.com/shop`) is used automatically when Google is
-unreachable/bot-checking, and can be requested explicitly with
-`source="bing"`. Notable differences vs. Google results:
+Bing Shopping (`bing.com/shop`) is the first engine of the priority chain
+(tried automatically unless `ENGINE_PRIORITY` says otherwise), and can be
+requested explicitly with `source="bing"`. Notable differences vs. Google
+results:
 
 - **No cookies or bot-check** — plain HTTP works (verified 2026-12).
 - **Links are direct merchant URLs.** Bing routes every card through its ad
@@ -207,9 +211,9 @@ unreachable/bot-checking, and can be requested explicitly with
 ### DuckDuckGo Shopping
 
 DuckDuckGo Shopping (`duckduckgo.com/?ia=shopping&q=...`) is the last leg of
-the automatic fallback chain and can be requested explicitly with
-`source="duckduckgo"` (or as the global default via
-`DEFAULT_SEARCH=duckduckgo`).
+the default priority chain and can be requested explicitly with
+`source="duckduckgo"` (or enabled/reordered globally via
+`ENGINE_PRIORITY`, e.g. `ENGINE_PRIORITY=duckduckgo,bing`).
 
 How it works (verified 2026-12):
 
@@ -326,13 +330,13 @@ Layout:
 src/shopping_search_mcp/
 ├── __init__.py
 ├── __main__.py      # python -m shopping_search_mcp
-├── bing.py          # Bing Shopping fallback (fetch + aclick decode + parse)
+├── bing.py          # Bing Shopping provider (fetch + aclick decode + parse)
 ├── cookies.py       # cookie input parsing + resolution (args/env/files)
 ├── duckduckgo.py    # DuckDuckGo Shopping provider (m.js JSON data API)
 ├── openwebninja.py  # OpenWebNinja e-commerce API client (search_ninja)
 ├── serpapi.py       # SerpApi e-commerce engines client (search_serp)
 ├── server.py        # MCPServer + search / search_ninja / search_serp tools + main()
-└── shopping.py      # page fetch (httpx) + card parsing (lxml) + models + fallback
+└── shopping.py      # page fetch (httpx) + card parsing (lxml) + models + priority chain
 tests/
 ├── fixtures/               # real captures: Google/Bing result cards + DDG m.js JSON
 ├── test_cookies.py
@@ -340,11 +344,11 @@ tests/
 ├── test_merchant_variants.py  # label-format variants (Was/badges/returns/K-counts)
 ├── test_retry.py           # relevance-scored retry loop (offline, monkeypatched)
 ├── test_bing_parser.py     # Bing fixture parser + aclick decoding
-├── test_bing_fallback.py   # search engine routing + fallback chain (offline)
+├── test_bing_fallback.py   # search engine routing + priority chain (offline)
 ├── test_duckduckgo.py      # DuckDuckGo provider: parse + fetch + chain (offline)
 ├── test_openwebninja.py    # OpenWebNinja client: params, normalization, errors (offline)
 ├── test_serpapi.py         # SerpApi client: params, per-engine mappers, errors (offline)
-├── test_server.py          # tool schemas + DEFAULT_SEARCH env handling (offline)
+├── test_server.py          # tool schemas + ENGINE_PRIORITY env handling (offline)
 └── test_live.py            # gated behind -m live
 ```
 

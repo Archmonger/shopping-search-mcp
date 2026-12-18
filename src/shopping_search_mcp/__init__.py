@@ -1,3 +1,3 @@
-"""shopping-search-mcp: MCP server exposing a Google Shopping search tool."""
+"""shopping-search-mcp: MCP server exposing multi-engine shopping search tools."""
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
