@@ -9,11 +9,11 @@ product cards into structured data. Google bot-checks automated clients often
 priority chain (Bing → Google → DuckDuckGo by default, configurable) plus two
 optional third-party API engines:
 
-| Tool | Engine | Requires |
-| ---- | ------ | -------- |
-| `search` | Google / Bing / DuckDuckGo Shopping in `ENGINE_PRIORITY` order (default: Bing → Google → DuckDuckGo, automatic fallback) | optional Google cookies (see [Google cookies](#google-cookies-important)) |
-| `search_ninja` | individual e-commerce sites via the metered [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) API (Amazon, Walmart, eBay, …) | `OPENWEB_NINJA_API_KEY` |
-| `search_serp` | individual e-commerce sites via the metered [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) e-commerce engines (16 platforms, including Google Shopping) | `SERP_API_KEY` |
+| Tool | Search engine | Platforms | Requires |
+| ---- | ------------- | --------- | -------- |
+| `search` | Built-in | Google Shopping, Bing Shopping, DuckDuckGo Shopping — tried in `ENGINE_PRIORITY` order with automatic fallback (default: Bing → Google → DuckDuckGo) | optional Google cookies (see [Google cookies](#google-cookies-important)) |
+| `search_ninja` | [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) (metered) | Amazon, Walmart, Target, eBay, AliExpress, Costco, Best Buy, Wayfair, Home Depot, Lowe's, Google Shopping | `OPENWEB_NINJA_API_KEY` |
+| `search_serp` | [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) (metered) | Google Shopping (incl. light), Amazon, Walmart, Target, Best Buy, Costco, eBay, Home Depot, Lowe's, Bing Shopping, DuckDuckGo Shopping, Flipkart, Tesco, Trader Joe's, Barnes & Noble | `SERP_API_KEY` |
 
 Which engines `search` may use, and in which order it tries them, is
 configurable with the `ENGINE_PRIORITY` environment variable, and the
