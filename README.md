@@ -1,27 +1,15 @@
 # shopping-search-mcp
 
-An [MCP](https://modelcontextprotocol.io) server (stdio) that gives your AI assistant **shopping search**.
+An [MCP](https://modelcontextprotocol.io) server (stdio) that gives your AI assistant **shopping search**. Give your agents the ability to help you find something you want to buy!
 
-| Tool | Search engine | Platforms | Requires |
+| Tool | Data Aggregator | Shopping Platforms | Notes |
 | --- | --- | --- | --- |
-| `search` | Built-in | Google Shopping, Bing Shopping, DuckDuckGo Shopping | optional Google cookies (see [Google cookies](#more-details-on-google-shopping)) |
-| `search_ninja` | [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) (free, metered) | Amazon, Walmart, Target, eBay, AliExpress, Costco, Best Buy, Wayfair, Home Depot, Lowe's, Google Shopping | `OPENWEB_NINJA_API_KEY` |
-| `search_serp` | [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) (free, metered) | Google Shopping (incl. light), Amazon, Walmart, Target, Best Buy, Costco, eBay, Home Depot, Lowe's, Bing Shopping, DuckDuckGo Shopping, Flipkart, Tesco, Trader Joe's, Barnes & Noble | `SERP_API_KEY` |
+| `search` | Built-in | Google Shopping, Bing Shopping, DuckDuckGo Shopping | These platforms aggregate product listings from many sources. |
+| `search_ninja` | [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) | Amazon, Walmart, Target, eBay, AliExpress, Costco, Best Buy, Wayfair, Home Depot, Lowe's, Google Shopping | `OPENWEB_NINJA_API_KEY` required. Free tier provides 100 requests per month. |
+| `search_serp` | [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) | Google Shopping (incl. light), Amazon, Walmart, Target, Best Buy, Costco, eBay, Home Depot, Lowe's, Bing Shopping, DuckDuckGo Shopping, Flipkart, Tesco, Trader Joe's, Barnes & Noble | `SERP_API_KEY` required. Free tier provides 250 requests per month. |
 
-## What it returns
-
-Every result is a `ShoppingSearchResult`: `query`, `resolved_url`, `source`, `product_count`, `estimated_total` (a result-count hint when the engine provides one), `note` (diagnostics, e.g. when a fallback happened), and `products` in page order.
-
-Each product carries: title, current price (+ numeric value and ISO currency code), "Was" price and discount percentage, rating and review count, merchant name, and delivery notes where the engine provides them.
-
-What differs per engine:
-
-| Engine | `link` | IDs & extras |
-| --- | --- | --- |
-| `google` | Google Shopping deep link — merchant product URLs are generated client-side and not exposed server-side | stable Google product/offer/group/card IDs; foreign-currency price when shown; "& more" sellers flagged |
-| `bing` | **decoded merchant product URL** (Bing ad-click redirects are decoded) | none |
-| `duckduckgo` | DDG redirect URL (carries tracking payloads); the data API does not expose merchant URLs | none |
-| `ninja` / `serp` | direct product URL on the queried site | seller/merchant, ratings and review counts where the platform exposes them |
+> [!NOTE]
+> This MCP server is **search only**. It has no capabilities related to buying or selling.
 
 ## Install / run with uvx
 
@@ -47,6 +35,8 @@ uv run shopping-search-mcp
 The server speaks MCP over **stdio** (the default and only transport for now).
 
 ## MCP client configuration
+
+All `env` values are optional — the server starts without them. The `search_ninja` and `search_serp` tools only appear in the tool list when their API key is set.
 
 ```json
 {
@@ -76,8 +66,6 @@ For a local checkout use `"command": "uvx"` with `"args": ["--from", "/path/to/s
 | `ENGINE_PRIORITY` | no | Comma-separated list of the engines `search` may use, in priority order (e.g. `bing, google, duckduckgo`); default `bing, google, duckduckgo`; unsupported or empty entries fail fast at startup |
 | `OPENWEB_NINJA_API_KEY` | for `search_ninja` | Enables the `search_ninja` tool (metered OpenWebNinja API) |
 | `SERP_API_KEY` | for `search_serp` | Enables the `search_serp` tool (metered SerpApi) |
-
-All are optional — the server starts without them. The `search_ninja` and `search_serp` tools only appear in the tool list when their API key is set.
 
 ## Tool reference
 
@@ -135,11 +123,22 @@ Search a specific e-commerce site through the [SerpApi](https://serpapi.com/sear
 
 Returns the same `ShoppingSearchResult` shape with `source="serp"`: direct product URLs on the queried site, seller/merchant names, ratings and review counts where the platform exposes them. Errors (bad key, quota exhausted, backend failures) surface as MCP tool errors mentioning the HTTP status.
 
+### What it returns
+
+Every result is a `ShoppingSearchResult`: `query`, `resolved_url`, `source`, `product_count`, `estimated_total` (a result-count hint when the engine provides one), `note` (diagnostics, e.g. when a fallback happened), and `products` in page order.
+
+Each product carries: title, current price (+ numeric value and ISO currency code), "Was" price and discount percentage, rating and review count, merchant name, and delivery notes where the engine provides them.
+
+What differs per engine:
+
+| Engine | `link` | IDs & extras |
+| --- | --- | --- |
+| `google` | Google Shopping deep link — merchant product URLs are generated client-side and not exposed server-side | stable Google product/offer/group/card IDs; foreign-currency price when shown; "& more" sellers flagged |
+| `bing` | **decoded merchant product URL** (Bing ad-click redirects are decoded) | none |
+| `duckduckgo` | DDG redirect URL (carries tracking payloads); the data API does not expose merchant URLs | none |
+| `ninja` / `serp` | direct product URL on the queried site | seller/merchant, ratings and review counts where the platform exposes them |
+
 ## Search engines
-
-### Google Shopping
-
-The results page is scraped over plain HTTP with a browser-like header set (see [Result quality & rate limiting](#result-quality--rate-limiting) for the anti-automation behaviors the server handles). Google gates the page behind **cookies and IP reputation** — without plausible cookies (and especially from datacenter IPs) it serves a JS-challenge shell instead of results. No Google account login is required; see [Google cookies](#more-details-on-google-shopping).
 
 ### Bing Shopping (default engine)
 
@@ -149,6 +148,10 @@ Bing Shopping (`bing.com/shop`) is the first engine of the priority chain (tried
 - **Links are direct merchant URLs.** Bing routes every card through its ad platform (`bing.com/aclick?...&u=<base64>`); the server decodes the `u` parameter so `link` is the real product URL.
 - **No result-count hint** (`estimated_total` is `null`) and no stable product/offer IDs.
 - The `mkt` market is derived from `gl` (e.g. `gl=de` → `mkt=de-DE`).
+
+### Google Shopping
+
+The results page is scraped over plain HTTP with a browser-like header set (see [Result quality & rate limiting](#result-quality--rate-limiting) for the anti-automation behaviors the server handles). Google gates the page behind **cookies and IP reputation** — without plausible cookies (and especially from datacenter IPs) it serves a JS-challenge shell instead of results. No Google account login is required; see [Google cookies](#more-details-on-google-shopping).
 
 ### DuckDuckGo Shopping
 
@@ -164,9 +167,7 @@ How it works:
 
 ## More details on Google Shopping
 
-The "Built-in" Google Shopping engine has unique configuration; Google gates the Shopping results page behind **cookies and IP reputation**. Requests without plausible Google cookies — and requests from datacenter/VPS IPs — get a JS-challenge shell ("Please enable JS") instead of results. No Google account login is required; an anonymous cookie subset works:
-
-- Minimum useful subset (observed): `NID`, `AEC`, `DV`, `SIDCC`, `SEARCH_SAMESITE`
+The "Built-in" Google Shopping engine has unique configuration; Google gates the Shopping results page behind **cookies and IP reputation**. Requests without plausible Google cookies — and requests from datacenter/VPS IPs — get a JS-challenge shell ("Please enable JS") instead of results. No Google account login is required; an anonymous cookie subset works. Minimum useful subset (observed): `NID`, `AEC`, `DV`, `SIDCC`, `SEARCH_SAMESITE`
 
 ### How to supply cookies
 
@@ -185,7 +186,7 @@ In order of precedence:
 
 If no cookies are configured, the server attempts an **anonymous bootstrap** (warm the homepage, then search, retry once). That works on residential IPs but usually fails from datacenter IPs, in which case the tool returns an actionable error explaining the options above.
 
-> Keep cookie values private — they identify your browser session to Google. The `.gitignore` excludes common cookie-file names; never commit them.
+> Keep cookie values private — they identify your browser session to Google.
 
 ### Limitations
 
@@ -212,35 +213,3 @@ uv run pytest -m live   # live end-to-end tests against the real engines
                         # (needs GOOGLE_SHOPPING_LIVE=1; the Google tests
                         #  additionally need cookies)
 ```
-
-Layout:
-
-```
-src/shopping_search_mcp/
-├── __init__.py
-├── __main__.py      # python -m shopping_search_mcp
-├── bing.py          # Bing Shopping provider (fetch + aclick decode + parse)
-├── cookies.py       # cookie input parsing + resolution (args/env/files)
-├── duckduckgo.py    # DuckDuckGo Shopping provider (m.js JSON data API)
-├── openwebninja.py  # OpenWebNinja e-commerce API client (search_ninja)
-├── serpapi.py       # SerpApi e-commerce engines client (search_serp)
-├── server.py        # MCPServer + search / search_ninja / search_serp tools + main()
-└── shopping.py      # page fetch (httpx) + card parsing (lxml) + models + priority chain
-tests/
-├── fixtures/               # real captures: Google/Bing result cards + DDG m.js JSON
-├── test_cookies.py
-├── test_parser.py          # fixture-driven parser tests
-├── test_merchant_variants.py  # label-format variants (Was/badges/returns/K-counts)
-├── test_retry.py           # relevance-scored retry loop (offline, monkeypatched)
-├── test_bing_parser.py     # Bing fixture parser + aclick decoding
-├── test_bing_fallback.py   # search engine routing + priority chain (offline)
-├── test_duckduckgo.py      # DuckDuckGo provider: parse + fetch + chain (offline)
-├── test_openwebninja.py    # OpenWebNinja client: params, normalization, errors (offline)
-├── test_serpapi.py         # SerpApi client: params, per-engine mappers, errors (offline)
-├── test_server.py          # tool schemas + ENGINE_PRIORITY env handling (offline)
-└── test_live.py            # gated behind -m live
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
