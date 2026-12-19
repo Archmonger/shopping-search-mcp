@@ -28,10 +28,6 @@ What differs per engine:
 The package is a standard PEP 621 project with a console script, so it runs anywhere `uvx` runs:
 
 ```bash
-# from a checkout
-uvx --from /path/to/shopping-search-mcp shopping-search-mcp
-
-# once published to PyPI
 uvx shopping-search-mcp
 ```
 
