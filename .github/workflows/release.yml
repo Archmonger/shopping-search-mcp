@@ -112,6 +112,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # gh needs a git checkout for --generate-notes (diff against the
+      # previous release) and --verify-tag; full history + tags included.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
       - uses: actions/download-artifact@v8
         with:
           name: dist
