@@ -8,8 +8,6 @@ An [MCP](https://modelcontextprotocol.io) server (stdio) that gives your AI assi
 | `search_ninja` | [OpenWebNinja](https://www.openwebninja.com/api/real-time-e-commerce-data/llms.txt) (free, metered) | Amazon, Walmart, Target, eBay, AliExpress, Costco, Best Buy, Wayfair, Home Depot, Lowe's, Google Shopping | `OPENWEB_NINJA_API_KEY` |
 | `search_serp` | [SerpApi](https://serpapi.com/search-engine-apis/ecommerce-retail) (free, metered) | Google Shopping (incl. light), Amazon, Walmart, Target, Best Buy, Costco, eBay, Home Depot, Lowe's, Bing Shopping, DuckDuckGo Shopping, Flipkart, Tesco, Trader Joe's, Barnes & Noble | `SERP_API_KEY` |
 
-Which engines `search` may use, and in which order it tries them, is configurable with the `ENGINE_PRIORITY` environment variable, and the `source` field on every result tells you which engine answered.
-
 ## What it returns
 
 Every result is a `ShoppingSearchResult`: `query`, `resolved_url`, `source`, `product_count`, `estimated_total` (a result-count hint when the engine provides one), `note` (diagnostics, e.g. when a fallback happened), and `products` in page order.
